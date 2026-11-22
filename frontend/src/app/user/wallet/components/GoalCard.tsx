@@ -1,39 +1,76 @@
-import { useState } from 'react';
+import {
+  FaBriefcase,
+  FaBullseye,
+  FaDesktop,
+  FaGraduationCap,
+} from 'react-icons/fa';
+import type { Goal } from './goalTypes';
 
-export const GoalCard = () => {
-  const [data, setData] = useState('');
+type GoalCardProps = {
+  goal: Goal;
+  onDelete: () => void;
+  onContribute: () => void;
+};
 
-  const progress = 40;
+export const GoalCard = ({
+  goal,
+  onDelete,
+  onContribute,
+}: GoalCardProps) => {
+  const target = Number(goal.target_amount);
+  const saved = Number(goal.saved_amount);
+  const progress =
+    target > 0 ? Math.min(100, Math.round((saved / target) * 100)) : 0;
+  const normalizedTitle = goal.title.toLowerCase();
+  const GoalIcon = /educ|estud|curso/.test(normalizedTitle)
+    ? FaGraduationCap
+    : /negoc|business|emprend/.test(normalizedTitle)
+      ? FaBriefcase
+      : /pc|comput|ordenador/.test(normalizedTitle)
+        ? FaDesktop
+        : FaBullseye;
 
   return (
-    <div className="bg-[#323232] rounded-lg w-full p-5 h-[100] grid grid-cols-[0fr_1fr] items-center gap-5">
-      <div className="w-20 h-20 bg-white rounded-full flex flex-col items-center justify-center">
-        {/* <Image /> */}
-
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="#39B54A"
-          className="size-10"
+    <article className="grid min-w-0 grid-cols-[42px_1fr] items-center gap-2 rounded-md bg-[#323232] p-2">
+      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#eef8ff] text-greenIn">
+        <GoalIcon aria-hidden="true" size={17} />
+      </div>
+      <div className="min-w-0 text-white">
+        <div className="flex items-center justify-between gap-1">
+          <h3 className="truncate text-xs font-semibold">{goal.title}</h3>
+          <span className="shrink-0 text-xs font-semibold">
+            ${target.toLocaleString('es-AR')}
+          </span>
+        </div>
+        <p className="mt-0.5 text-[10px] text-gray-300">
+          {progress}% de la meta
+        </p>
+        <div
+          className="relative mt-1 h-1 overflow-hidden rounded-full bg-gray-500"
+          aria-label={`${progress}% completado`}
         >
-          <path d="M11.7 2.805a.75.75 0 0 1 .6 0A60.65 60.65 0 0 1 22.83 8.72a.75.75 0 0 1-.231 1.337 49.948 49.948 0 0 0-9.902 3.912l-.003.002c-.114.06-.227.119-.34.18a.75.75 0 0 1-.707 0A50.88 50.88 0 0 0 7.5 12.173v-.224c0-.131.067-.248.172-.311a54.615 54.615 0 0 1 4.653-2.52.75.75 0 0 0-.65-1.352 56.123 56.123 0 0 0-4.78 2.589 1.858 1.858 0 0 0-.859 1.228 49.803 49.803 0 0 0-4.634-1.527.75.75 0 0 1-.231-1.337A60.653 60.653 0 0 1 11.7 2.805Z" />
-          <path d="M13.06 15.473a48.45 48.45 0 0 1 7.666-3.282c.134 1.414.22 2.843.255 4.284a.75.75 0 0 1-.46.711 47.87 47.87 0 0 0-8.105 4.342.75.75 0 0 1-.832 0 47.87 47.87 0 0 0-8.104-4.342.75.75 0 0 1-.461-.71c.035-1.442.121-2.87.255-4.286.921.304 1.83.634 2.726.99v1.27a1.5 1.5 0 0 0-.14 2.508c-.09.38-.222.753-.397 1.11.452.213.901.434 1.346.66a6.727 6.727 0 0 0 .551-1.607 1.5 1.5 0 0 0 .14-2.67v-.645a48.549 48.549 0 0 1 3.44 1.667 2.25 2.25 0 0 0 2.12 0Z" />
-          <path d="M4.462 19.462c.42-.419.753-.89 1-1.395.453.214.902.435 1.347.662a6.742 6.742 0 0 1-1.286 1.794.75.75 0 0 1-1.06-1.06Z" />
-        </svg>
-      </div>
-      <div>
-        <h4 className="font-bold text-lg">Titulo</h4>
-        <div className="flex justify-between">
-          <p className="font-light">{`${progress}% completo`}</p>
-          <p className="font-semibold">$12.000</p>
-        </div>
-        <div className="w-full h-2 bg-gray-300 rounded-full mt-2 relative overflow-hidden">
           <div
-            className="h-2 bg-greenIn rounded-full absolute top-0 left-0"
+            className="absolute left-0 top-0 h-full rounded-full bg-greenIn"
             style={{ width: `${progress}%` }}
-          ></div>
+          />
+        </div>
+        <div className="mt-2 flex gap-1">
+          <button
+            type="button"
+            className="rounded bg-greenIn px-2 py-0.5 text-[10px]"
+            onClick={onContribute}
+          >
+            Aportar
+          </button>
+          <button
+            type="button"
+            className="rounded bg-redSpend px-2 py-0.5 text-[10px]"
+            onClick={onDelete}
+          >
+            Eliminar
+          </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 };

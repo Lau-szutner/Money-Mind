@@ -11,6 +11,7 @@ import cors from 'cors';
 import categoryRoutes from './routes/categories.routes.js';
 import jwt from 'jsonwebtoken';
 import YAML from 'yamljs';
+import walletRoutes from './routes/wallet.routes.js';
 
 dotenv.config();
 
@@ -47,6 +48,7 @@ app.use('/posts', postRoutes);
 app.use('/courses', courseRoutes);
 app.use('/categories', categoryRoutes);
 app.use('/communities', communityRoutes);
+app.use('/wallet', walletRoutes);
 
 const startServer = (port) => {
   const server = app.listen(port, () => {

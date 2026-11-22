@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { categorySpendData, categoryIncomeData } from '@/app/utils/categories';
 import { formatNumber, formatShortDate } from '@/app/utils/formatters';
+const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
 export const Transaction = ({
   title,
@@ -15,6 +16,7 @@ export const Transaction = ({
   onUpdate,
 }) => {
   const [edit, setEdit] = useState(false);
+  const [formError, setFormError] = useState('');
   const [transactionData, setTransactionData] = useState({
     title,
     description,
@@ -48,8 +50,9 @@ export const Transaction = ({
   };
 
   const handleDelete = async () => {
+    if (!window.confirm('¿Eliminar esta transacción?')) return;
     try {
-      const response = await fetch(`http://localhost:4000/transactions/${id}`, {
+      const response = await fetch(`${apiUrl}transactions/${id}`, {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
@@ -58,14 +61,15 @@ export const Transaction = ({
       });
 
       if (!response.ok) {
-        throw new Error('Error al enviar los datos');
+        const data = await response.json().catch(() => null);
+        throw new Error(data?.error || 'Error al eliminar la transacción');
       }
 
       const result = await response.json();
       onUpdate();
       console.log('Respuesta del servidor:', result);
     } catch (error) {
-      console.error('Error al enviar el formulario:', error);
+      setFormError(error.message);
     }
   };
 
@@ -73,12 +77,16 @@ export const Transaction = ({
     event.preventDefault(); // Evita el comportamiento por defecto del formulario
 
     if (!token) {
-      console.error('No se encontró el token');
+      setFormError('No se encontró una sesión activa');
+      return;
+    }
+    if (!Number.isFinite(Number(transactionData.amount)) || Number(transactionData.amount) <= 0) {
+      setFormError('El monto debe ser mayor a 0');
       return;
     }
 
     try {
-      const response = await fetch(`http://localhost:4000/transactions/${id}`, {
+      const response = await fetch(`${apiUrl}transactions/${id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -88,13 +96,14 @@ export const Transaction = ({
       });
 
       if (!response.ok) {
-        throw new Error('Error al enviar los datos');
+        const data = await response.json().catch(() => null);
+        throw new Error(data?.error || 'Error al actualizar la transacción');
       }
       onUpdate();
       const result = await response.json();
       console.log('Respuesta del servidor:', result);
     } catch (error) {
-      console.error('Error al enviar el formulario:', error);
+      setFormError(error.message);
     }
   };
 
@@ -141,6 +150,11 @@ export const Transaction = ({
           className="w-full flex flex-col gap-2 h-full p-5 bg-[#323232] rounded-b-lg"
           onSubmit={handleUpdate}
         >
+          {formError && (
+            <p className="rounded border border-red-300 bg-red-50 p-2 text-center text-red-700">
+              {formError}
+            </p>
+          )}
           <label htmlFor="title">
             <input
               type="text"

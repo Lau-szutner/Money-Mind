@@ -7,6 +7,8 @@ type BalanceProps = {
   income: number;
   spends: number;
   balance: string;
+  monthlyGoalContributions: string;
+  availableBalance: string;
   onDateSelected: (year: number, month: number) => void;
   onTransactionAdded: () => void;
   month: string; // recibe el mes en formato "YYYY-MM"
@@ -19,6 +21,8 @@ export const Balance = ({
   onDateSelected,
   onTransactionAdded,
   month,
+  monthlyGoalContributions,
+  availableBalance,
 }: BalanceProps) => {
   const [newSpend, setNewSpend] = useState<boolean>(false);
   const [newIncome, setNewIncome] = useState<boolean>(false);
@@ -110,8 +114,16 @@ export const Balance = ({
         </div>
 
         <div className="w-full flex justify-between border-b border-b-white h-fit text-body">
-          <p>Saldo:</p>
+          <p>Saldo del mes:</p>
           <p className="text-white font-medium">{balance}</p>
+        </div>
+        <div className="w-full flex justify-between border-b border-b-white h-fit text-body">
+          <p>Aportes a metas:</p>
+          <p className="text-white font-medium">{monthlyGoalContributions}</p>
+        </div>
+        <div className="w-full flex justify-between h-fit text-body font-semibold">
+          <p>Disponible del mes:</p>
+          <p className="text-white">{availableBalance}</p>
         </div>
 
         {/* <div className="w-full flex justify-between border-b border-b-whiteText h-fit">

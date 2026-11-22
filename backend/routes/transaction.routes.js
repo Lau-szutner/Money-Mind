@@ -21,8 +21,8 @@ router.get('/filter-by-month', authenticateToken, getTransactionsByMonth);
 // Ruta protegida: crear un gasto (requiere autenticación)
 router.post('/', authenticateToken, createTransaction);
 
-// Ruta pública: obtener todos los gastos
-router.get('/', getTransactions);
+// Ruta protegida: obtener todas las transacciones
+router.get('/', authenticateToken, getTransactions);
 
 // Ruta privada: obtener un gasto específico por usuario
 router.get('/:id', authenticateToken, getTransactionById);

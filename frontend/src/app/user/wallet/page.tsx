@@ -38,9 +38,13 @@ export default function Wallet() {
   const [income, setIncome] = useState(0);
   const [spends, setSpends] = useState(0);
   const [balance, setBalance] = useState(0);
+  const [monthlyGoalContributions, setMonthlyGoalContributions] = useState(0);
 
   const [selectedMonth, setSelectedMonth] = useState<string>(() => {
-    return Cookies.get('selectedMonth') || '';
+    const savedMonth = Cookies.get('selectedMonth');
+    if (savedMonth) return savedMonth;
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   });
 
   const router = useRouter();
@@ -141,6 +145,10 @@ export default function Wallet() {
     setSelectedMonth(monthStr);
   };
 
+  const handleMonthlyContributionsChange = useCallback((amount: number) => {
+    setMonthlyGoalContributions(amount);
+  }, []);
+
   if (loading) {
     return (
       <div className="h-full w-full grid place-items-center">
@@ -158,6 +166,8 @@ export default function Wallet() {
               income={income}
               spends={spends}
               balance={formatNumber(balance)}
+              monthlyGoalContributions={formatNumber(monthlyGoalContributions)}
+              availableBalance={formatNumber(balance - monthlyGoalContributions)}
               onDateSelected={handleDateSelected}
               onTransactionAdded={() => {
                 if (selectedMonth) {
@@ -182,7 +192,10 @@ export default function Wallet() {
             <TransactionsPie transactions={transactions} totalIncome={income} />
             {/* <Tracker transactions={transactions} /> */}
           </div>
-          {/* <Goals /> */}
+          <Goals
+            month={selectedMonth}
+            onMonthlyContributionsChange={handleMonthlyContributionsChange}
+          />
         </div>
       </div>
     </div>

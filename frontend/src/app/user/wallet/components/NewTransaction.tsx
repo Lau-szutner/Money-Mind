@@ -86,15 +86,14 @@ export const NewTransaction = ({
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(validData),
+        body: JSON.stringify({ ...validData, amount: parsedAmount }),
       });
 
       if (!response.ok) {
         throw new Error('Error al enviar los datos');
       }
 
-      const result = await response.json();
-      console.log('Respuesta del servidor:', result);
+      await response.json();
 
       if (onTransactionAdded) {
         onTransactionAdded();
@@ -111,6 +110,7 @@ export const NewTransaction = ({
       });
     } catch (error) {
       console.error('Error al enviar el formulario:', error);
+      setFormError('No se pudo guardar la transacción. Intentá nuevamente.');
     }
   };
 

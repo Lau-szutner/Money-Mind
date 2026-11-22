@@ -9,7 +9,6 @@ const categorySpendData = [
   'Tecnología',
   'Impuestos',
   'Comida',
-  ,
 ];
 
 const categoryIncomeData = ['Salario', 'Freelance', 'Bono'];

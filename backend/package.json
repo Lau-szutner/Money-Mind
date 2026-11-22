@@ -4,7 +4,8 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test test/walletValidation.test.js",
+    "dev": "nodemon app.js",
     "start": "nodemon app.js",
     "dev:local": "dotenv -e .env.local nodemon app.js",
     "dev:cloud": "dotenv -e .env.cloud nodemon app.js",

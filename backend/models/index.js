@@ -10,6 +10,8 @@ import Community from './communityModels/Community.js';
 import Course from './coursesModels/Course.js';
 import Category from './walletModels/Category.js';
 import UserCommunity from './communityModels/UserCommunity.js';
+import Goal from './walletModels/Goal.js';
+import GoalContribution from './walletModels/GoalContribution.js';
 
 /**
  * RELACIONES DE USUARIO
@@ -92,6 +94,17 @@ PostComment.belongsTo(PostComment, {
 Transaction.belongsToMany(Category, { through: 'Transaction_categories' });
 Category.belongsToMany(Transaction, { through: 'Transaction_categories' });
 
+User.hasMany(Goal, { foreignKey: 'fk_user_id', onDelete: 'CASCADE' });
+Goal.belongsTo(User, { foreignKey: 'fk_user_id' });
+Goal.hasMany(GoalContribution, {
+  as: 'contributions',
+  foreignKey: 'fk_goal_id',
+  onDelete: 'CASCADE',
+});
+GoalContribution.belongsTo(Goal, { foreignKey: 'fk_goal_id' });
+User.hasMany(GoalContribution, { foreignKey: 'fk_user_id', onDelete: 'CASCADE' });
+GoalContribution.belongsTo(User, { foreignKey: 'fk_user_id' });
+
 // Usuario - Cursos (1:N) - Asumiendo que un usuario crea cursos o es instructor
 User.hasMany(Course, { foreignKey: 'fk_instructor_id', onDelete: 'SET NULL' });
 Course.belongsTo(User, { foreignKey: 'fk_instructor_id', as: 'instructor' });
@@ -110,4 +123,6 @@ export {
   Course,
   Category,
   UserCommunity,
+  Goal,
+  GoalContribution,
 };

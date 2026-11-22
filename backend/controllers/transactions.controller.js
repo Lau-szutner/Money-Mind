@@ -1,14 +1,13 @@
 import Transaction from '../models/walletModels/Transaction.js'; // Cambio de Spend a Transaction
+import { isValidTransaction } from '../utils/walletValidation.js';
 
 import { where } from 'sequelize';
 import { Op } from 'sequelize';
 
 const createTransaction = async (req, res) => {
   const { title, description, category, photo, date, type, amount } = req.body;
-
-  if (!title || !description || !category || !date || !type || !amount) {
-    return res.status(400).json({ error: 'Faltan campos requeridos' });
-  }
+  const validationError = isValidTransaction({ title, description, category, date, type, amount });
+  if (validationError) return res.status(400).json({ error: validationError });
 
   const userId = req.userId;
 
@@ -36,7 +35,10 @@ const createTransaction = async (req, res) => {
 
 const getTransactions = async (req, res) => {
   try {
-    const transactions = await Transaction.findAll();
+    const transactions = await Transaction.findAll({
+      where: { fk_user_id: req.userId },
+      order: [['date', 'DESC']],
+    });
 
     if (transactions.length === 0) {
       return res.status(404).json({ error: 'No se encontraron transacciones' });
@@ -140,6 +142,9 @@ const updateTransactionById = async (req, res) => {
   const { id } = req.params; // id del gasto por parámetro
   const { title, description, category, photo, date, type, amount } = req.body; // Datos del gasto a actualizar
   const userId = req.userId; // id del usuario autenticado (debe estar en req.user después de la autenticación)
+
+  const validationError = isValidTransaction({ title, description, category, date, type, amount });
+  if (validationError) return res.status(400).json({ error: validationError });
 
   try {
     // Busca la transacción por su id y también verifica que sea del usuario autenticado
