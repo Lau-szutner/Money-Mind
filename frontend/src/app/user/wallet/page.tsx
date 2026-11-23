@@ -176,7 +176,6 @@ export default function Wallet() {
             <Balance
               income={income}
               spends={spends}
-              balance={formatNumber(balance)}
               monthlyGoalContributions={formatNumber(monthlyGoalContributions)}
               availableBalance={formatNumber(balance - monthlyGoalContributions)}
               onDateSelected={handleDateSelected}

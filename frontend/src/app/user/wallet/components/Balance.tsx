@@ -2,11 +2,11 @@
 
 import React, { ChangeEvent, useState, useEffect } from 'react';
 import { NewTransaction } from './NewTransaction';
+import { formatNumber } from '@/app/utils/formatters';
 
 type BalanceProps = {
   income: number;
   spends: number;
-  balance: string;
   monthlyGoalContributions: string;
   availableBalance: string;
   onDateSelected: (year: number, month: number) => void;
@@ -16,7 +16,6 @@ type BalanceProps = {
 
 export const Balance = ({
   income,
-  balance,
   spends,
   onDateSelected,
   onTransactionAdded,
@@ -114,8 +113,8 @@ export const Balance = ({
         </div>
 
         <div className="w-full flex justify-between border-b border-b-white h-fit text-body">
-          <p>Saldo del mes:</p>
-          <p className="text-white font-medium">{balance}</p>
+          <p>Ingresos del mes:</p>
+          <p className="text-white font-medium">{formatNumber(income)}</p>
         </div>
         <div className="w-full flex justify-between border-b border-b-white h-fit text-body">
           <p>Aportes a metas:</p>

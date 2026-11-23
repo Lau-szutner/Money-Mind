@@ -81,7 +81,10 @@ export const Transaction = ({
       setFormError('No se encontró una sesión activa');
       return;
     }
-    if (!Number.isFinite(Number(transactionData.amount)) || Number(transactionData.amount) <= 0) {
+    if (
+      !Number.isFinite(Number(transactionData.amount)) ||
+      Number(transactionData.amount) <= 0
+    ) {
       setFormError('El monto debe ser mayor a 0');
       return;
     }
@@ -176,7 +179,7 @@ export const Transaction = ({
               placeholder="Title"
               value={transactionData.title}
               onChange={handleChange}
-              className="p-2 border rounded text-black w-full"
+              className="p-2 border rounded text-black w-full bg-foreground"
             />
           </label>
           <textarea
@@ -187,7 +190,7 @@ export const Transaction = ({
               e.target.style.height = 'auto'; // reset
               e.target.style.height = `${e.target.scrollHeight}px`; // ajusta al contenido
             }}
-            className="p-2 border rounded text-black w-full min-h-[80px] overflow-hidden"
+            className="p-2 border rounded text-black w-full min-h-20 bg-foreground overflow-hidden"
           />
 
           <label htmlFor="category" className="w-full">
@@ -196,7 +199,7 @@ export const Transaction = ({
               name="category"
               value={transactionData.category}
               onChange={handleChange}
-              className="w-full h-10 text-black"
+              className="w-full h-10 text-black bg-foreground"
             >
               {type === 'income'
                 ? categoryIncomeData.map((category, index) => (
@@ -215,7 +218,7 @@ export const Transaction = ({
           <label htmlFor="date">
             <input
               type="date"
-              className="p-2 border rounded text-black w-full"
+              className="p-2 border rounded text-black w-full bg-foreground"
               placeholder="date"
               name="date"
               value={transactionData.date}
@@ -228,7 +231,7 @@ export const Transaction = ({
             name="amount"
             value={transactionData.amount}
             onChange={handleChange}
-            className="p-2 border rounded text-black"
+            className="p-2 border rounded text-black bg-foreground"
           />
           <button type="submit" className="bg-green-500 rounded-md py-1 w-full">
             Guardar
