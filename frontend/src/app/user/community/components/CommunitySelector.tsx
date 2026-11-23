@@ -28,15 +28,15 @@ const CommunitySelector: React.FC<Props> = ({ onSelectCommunity }) => {
   if (loading) {
     return (
       <div className="w-3/12 bg-bgComponents p-5 text-3xl">
-        <h2>Communities</h2>
-        <p>Loading...</p>
+        <h2>Comunidades</h2>
+        <p>Cargando...</p>
       </div>
     );
   }
 
   return (
     <div className="w-3/12 bg-bgComponents p-5 text-3xl">
-      <h2>Communities</h2>
+      <h2>Comunidades</h2>
       <ul className="text-xl">
         {communities.map((community) => (
           <li

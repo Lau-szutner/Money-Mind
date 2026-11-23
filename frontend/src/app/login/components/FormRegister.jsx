@@ -53,59 +53,63 @@ const FormRegister = ({ hasAccount }) => {
       onSubmit={handleRegister}
       className="rounded-lg text-xl flex flex-col w-11/12 p-5 gap-5 lg:w-4/12 bg-bgComponents"
     >
-      <h1 className="loginFormTitle">Registration</h1>
+      <h1 className="loginFormTitle">Registro</h1>
 
       <InputField
-        label="Email"
+        label="Correo electrónico"
         name="email"
         type="email"
-        placeholder="Enter your email"
+        placeholder="Ingresá tu correo electrónico"
         value={formData.email}
         onChange={handleChange}
       />
 
       <InputField
-        label="Name"
+        label="Nombre"
         name="name"
         type="text"
-        placeholder="Enter your name"
+        placeholder="Ingresá tu nombre"
         value={formData.name}
         onChange={handleChange}
       />
 
       <InputField
-        label="Password"
+        label="Contraseña"
         name="password"
         type="password"
-        placeholder="Enter your password"
+        placeholder="Ingresá tu contraseña"
         value={formData.password}
         onChange={handleChange}
       />
 
       <InputField
-        label="Repeat Password"
+        label="Repetir contraseña"
         name="Rpassword"
         type="password"
-        placeholder="Repeat your password"
+        placeholder="Repetí tu contraseña"
         value={formData.Rpassword}
         onChange={handleChange}
       />
 
       <label htmlFor="subscribeNews ">
-        <input type="checkbox" /> I agree to the{' '}
-        <span className="text-greenIn">terms and conditions?</span>
+        <input type="checkbox" /> Acepto los{' '}
+        <span className="text-greenIn">términos y condiciones</span>
       </label>
       <button
         type="submit"
         className="p-2 bg-greenIn text-white rounded w-full"
       >
-        Register
+        Registrarse
       </button>
 
       <div className="flex gap-3 justify-center">
-        <p>Already have and account?</p>
-        <button className="font-bold cursor-pointer" onClick={hasAccount}>
-          Login
+        <p>¿Ya tenés una cuenta?</p>
+        <button
+          type="button"
+          className="font-bold cursor-pointer"
+          onClick={hasAccount}
+        >
+          Iniciar sesión
         </button>
       </div>
 

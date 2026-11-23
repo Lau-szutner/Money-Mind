@@ -70,7 +70,9 @@ export default function NewCommunity({
             />
           </div>
           <div>
-            <label className="block text-sm font-medium">Slug (opcional)</label>
+            <label className="block text-sm font-medium">
+              URL personalizada (opcional)
+            </label>
             <input
               type="text"
               name="slug"
@@ -107,7 +109,7 @@ export default function NewCommunity({
                 onChange={handleChange}
                 className="mr-2"
               />
-              Comunidad Privada
+              Comunidad privada
             </label>
           </div>
           <button

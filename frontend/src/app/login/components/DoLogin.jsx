@@ -41,16 +41,16 @@ const DoLogin = ({ hasAccount }) => {
         login(data.token, data.user);
 
         router.push('/user/wallet');
-        console.log('Login successful', data);
+        console.log('Inicio de sesión exitoso', data);
       } else {
         console.log('Server responded with error:', data);
 
-        if (data.error === 'User not found.') {
+        if (data.error === 'No se encontró el usuario') {
           setUserNotFound(true);
           setTimeout(() => {
             setUserNotFound(false);
           }, 4000);
-        } else if (data.error === 'Incorrect password.') {
+        } else if (data.error === 'La contraseña es incorrecta') {
           setPasswordIncorrect(true);
           setTimeout(() => {
             setPasswordIncorrect(false);
@@ -60,7 +60,7 @@ const DoLogin = ({ hasAccount }) => {
         // console.error('Login error:', data);
       }
     } catch (error) {
-      console.error('Error:', error);
+      console.error('Error al iniciar sesión:', error);
     }
   };
 
@@ -69,47 +69,47 @@ const DoLogin = ({ hasAccount }) => {
       onSubmit={handleDoLogin}
       className="bg-bgComponents rounded-lg text-xl grid items-center w-11/12 p-5 gap-5 lg:w-4/12"
     >
-      <h1 className="loginFormTitle">Login</h1>
+      <h1 className="loginFormTitle">Iniciar sesión</h1>
 
       <InputField
-        label="Email"
+        label="Correo electrónico"
         name="email"
         type="email"
-        placeholder="Enter your email"
+        placeholder="Ingresá tu correo electrónico"
         value={formData.email}
         onChange={handleChange}
       />
 
       <InputField
-        label="Password"
+        label="Contraseña"
         name="password"
         type="password"
-        placeholder="Enter your password"
+        placeholder="Ingresá tu contraseña"
         value={formData.password}
         onChange={handleChange}
       />
 
       <div className="w-full grid place-items-center gap-2 md:grid-cols-2 md">
         <label className="flex items-center gap-2 md:justify-self-start">
-          Remember me
+          Recordarme
           <input type="checkbox" />
         </label>
         <button
           type="button"
           className="hover:underline md:justify-self-end cursor-pointer"
         >
-          Forgot password?
+          ¿Olvidaste tu contraseña?
         </button>
       </div>
 
       {userNotFound && (
         <div className="bg-redSpend p-3 rounded-md text-center">
-          User not Found, please enter a valid user
+          No encontramos ese usuario. Ingresá un usuario válido.
         </div>
       )}
       {passwordIncorrect && (
         <div className="bg-redSpend p-3 rounded-md text-center">
-          Password incorrect, please enter a valir password
+          La contraseña es incorrecta. Ingresá una contraseña válida.
         </div>
       )}
 
@@ -117,13 +117,17 @@ const DoLogin = ({ hasAccount }) => {
         type="submit"
         className="p-2 bg-greenIn text-white rounded w-full cursor-pointer"
       >
-        Login
+        Iniciar sesión
       </button>
 
       <div className="flex gap-3 justify-center">
-        <p>Don't you have account?</p>
-        <button className="font-bold cursor-pointer" onClick={hasAccount}>
-          Register
+        <p>¿No tenés una cuenta?</p>
+        <button
+          type="button"
+          className="font-bold cursor-pointer"
+          onClick={hasAccount}
+        >
+          Registrarse
         </button>
       </div>
     </form>

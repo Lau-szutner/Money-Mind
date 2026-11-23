@@ -81,7 +81,9 @@ const Post = ({
       onPostUpdated?.(id, trimmedTitle, postBody);
     } catch (error) {
       setPostActionError(
-        error instanceof Error ? error.message : 'No se pudo editar el post',
+        error instanceof Error
+          ? error.message
+          : 'No se pudo editar la publicación',
       );
     } finally {
       setPostActionLoading(false);
@@ -104,7 +106,9 @@ const Post = ({
       onPostDeleted?.(id);
     } catch (error) {
       setPostActionError(
-        error instanceof Error ? error.message : 'No se pudo eliminar el post',
+        error instanceof Error
+          ? error.message
+          : 'No se pudo eliminar la publicación',
       );
     } finally {
       setPostActionLoading(false);

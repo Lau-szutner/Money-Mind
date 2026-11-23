@@ -11,6 +11,13 @@ export interface NewPostData {
   url?: string;
 }
 
+const postTypeLabels = {
+  text: 'Texto',
+  link: 'Enlace',
+  image: 'Imagen',
+  video: 'Video',
+} as const;
+
 interface NewPostModalProps {
   onClose: () => void;
   onSubmit: (data: NewPostData) => void | Promise<void>;
@@ -51,7 +58,7 @@ const NewPostModal = ({
       newErrors.push('Necesitas contenido o una URL');
     }
     if (postType === 'link' && !url.trim()) {
-      newErrors.push('La URL es obligatoria para posts de tipo link');
+      newErrors.push('La URL es obligatoria para publicaciones con enlace');
     }
 
     if (newErrors.length > 0) {
@@ -70,14 +77,16 @@ const NewPostModal = ({
       onClose();
     } catch (error) {
       setErrors([
-        error instanceof Error ? error.message : 'No se pudo crear el post',
+        error instanceof Error
+          ? error.message
+          : 'No se pudo crear la publicación',
       ]);
     }
   };
 
   return (
     <div className="h-auto w-full p-5 rounded-md shadow-lg">
-      <h2 className="text-xl font-bold mb-4">Crear un nuevo post</h2>
+      <h2 className="text-xl font-bold mb-4">Crear una nueva publicación</h2>
 
       {errors.length > 0 && (
         <div className="bg-red-600 text-white p-3 rounded mb-4">
@@ -110,10 +119,10 @@ const NewPostModal = ({
           </select>
         </div>
 
-        {/* Tipo de Post */}
+        {/* Tipo de publicación */}
         <div>
           <label className="text-sm font-semibold text-gray-300 block mb-1">
-            Tipo de post
+            Tipo de publicación
           </label>
           <div className="flex gap-2">
             {(['text', 'link', 'image', 'video'] as const).map((type) => (
@@ -127,7 +136,7 @@ const NewPostModal = ({
                     : 'bg-gray-600 text-gray-300 hover:bg-gray-500'
                 }`}
               >
-                {type.charAt(0).toUpperCase() + type.slice(1)}
+                {postTypeLabels[type]}
               </button>
             ))}
           </div>
@@ -157,7 +166,7 @@ const NewPostModal = ({
             </label>
             <textarea
               name="body"
-              placeholder="Escribe tu post aquí..."
+              placeholder="Escribí tu publicación acá..."
               value={body}
               onChange={(e) => setBody(e.target.value)}
               className="w-full p-2 rounded text-black resize-none bg-white"

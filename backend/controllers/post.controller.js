@@ -202,7 +202,7 @@ export const togglePostUpvote = async (req, res) => {
     return res.status(200).json(result);
   } catch (error) {
     return res.status(500).json({
-      message: 'Error al registrar el upvote',
+      message: 'Error al registrar el voto positivo',
       error: error.message,
     });
   }
@@ -335,7 +335,7 @@ export const getAllPosts = async (req, res) => {
     });
     res.status(200).json(posts);
   } catch (error) {
-    res.status(500).json({ message: 'Error al obtener los posts', error });
+    res.status(500).json({ message: 'Error al obtener las publicaciones', error });
   }
 };
 
@@ -343,7 +343,7 @@ export const getAllPosts = async (req, res) => {
 export const getCommunityPostById = async (req, res) => {
   const postId = Number(req.params.postId);
   if (!Number.isInteger(postId) || postId <= 0) {
-    return res.status(400).json({ message: 'ID de post inválido' });
+    return res.status(400).json({ message: 'ID de publicación inválido' });
   }
 
   try {
@@ -382,14 +382,14 @@ export const getCommunityPostById = async (req, res) => {
     });
 
     if (!post) {
-      return res.status(404).json({ message: 'Post no encontrado' });
+      return res.status(404).json({ message: 'Publicación no encontrada' });
     }
 
     const [postWithUserVote] = await addUserVoteState([post], req.userId);
     return res.status(200).json(postWithUserVote);
   } catch (error) {
     return res.status(500).json({
-      message: 'Error al buscar el post',
+      message: 'Error al buscar la publicación',
       error: error.message,
     });
   }
@@ -434,11 +434,11 @@ export const createPost = async (req, res) => {
       url: post_type === 'link' ? url : null,
     });
 
-    res.status(201).json({ message: 'Post creado', post: result });
+    res.status(201).json({ message: 'Publicación creada', post: result });
   } catch (error) {
     res
       .status(500)
-      .json({ error: 'Error al crear el post', message: error.message });
+      .json({ error: 'Error al crear la publicación', message: error.message });
   }
 };
 
@@ -467,7 +467,9 @@ export const updatePost = async (req, res) => {
 
   try {
     const post = await Post.findByPk(postId);
-    if (!post) return res.status(404).json({ message: 'Post no encontrado' });
+    if (!post) {
+      return res.status(404).json({ message: 'Publicación no encontrada' });
+    }
 
     // Verificar que el usuario sea el dueño
     if (Number(post.fk_user_id) !== Number(req.userId)) {
@@ -483,7 +485,7 @@ export const updatePost = async (req, res) => {
     res.status(200).json(post);
   } catch (error) {
     res.status(500).json({
-      message: 'Error al actualizar el post',
+      message: 'Error al actualizar la publicación',
       error: error.message,
     });
   }
@@ -499,7 +501,9 @@ export const deletePost = async (req, res) => {
 
   try {
     const post = await Post.findByPk(postId);
-    if (!post) return res.status(404).json({ message: 'Post no encontrado' });
+    if (!post) {
+      return res.status(404).json({ message: 'Publicación no encontrada' });
+    }
 
     if (Number(post.fk_user_id) !== Number(req.userId)) {
       return res
@@ -509,10 +513,10 @@ export const deletePost = async (req, res) => {
 
     // Borrado lógico (paranoid: true en el modelo hará el resto)
     await post.destroy();
-    res.status(200).json({ message: 'Post eliminado correctamente' });
+    res.status(200).json({ message: 'Publicación eliminada correctamente' });
   } catch (error) {
     res.status(500).json({
-      message: 'Error al eliminar el post',
+      message: 'Error al eliminar la publicación',
       error: error.message,
     });
   }

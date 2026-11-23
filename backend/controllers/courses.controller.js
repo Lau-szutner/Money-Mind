@@ -15,7 +15,7 @@ export const getAllCourses = async (req, res) => {
     res.status(200).json(courses);
   } catch (error) {
     res.status(500).json({
-      message: 'error al obtenes los cursos',
+      message: 'Error al obtener los cursos',
       error: error?.message ?? error,
     });
   }
@@ -55,13 +55,13 @@ export const getCourseById = async (req, res) => {
     });
 
     if (!course) {
-      return res.status(404).json({ message: 'Course not found!' });
+      return res.status(404).json({ message: 'Curso no encontrado' });
     }
 
     res.status(200).json(course);
   } catch (error) {
     res.status(500).json({
-      message: 'error al obtener el curso',
+      message: 'Error al obtener el curso',
       error: error?.message ?? error,
     });
   }
@@ -239,14 +239,14 @@ export const getCourseBySlug = async (req, res) => {
     });
 
     if (!course) {
-      return res.status(404).json({ message: 'Course not found!' });
+      return res.status(404).json({ message: 'Curso no encontrado' });
     }
 
     res.status(200).json(course);
   } catch (error) {
     console.error(error);
     res.status(500).json({
-      message: 'error al obtener el curso por slug',
+      message: 'Error al obtener el curso por URL',
       error: error?.message ?? error,
     });
   }

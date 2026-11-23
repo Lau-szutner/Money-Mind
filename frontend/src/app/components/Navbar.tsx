@@ -151,7 +151,7 @@ const ProfileMenu = ({ status, userName, onLogout }: ProfileMenuProps) => (
     >
       <img
         src="/perfil-image.png"
-        alt="Profile"
+        alt="Perfil"
         className="w-9 h-9 rounded-full object-cover shrink-0"
       />
     </button>

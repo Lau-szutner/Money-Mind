@@ -2,14 +2,14 @@ import React, { useState } from 'react';
 
 const FilterByCourse: React.FC = () => {
   const Topic = [
-    'Saving',
-    'Stocks',
-    'Personal Economy',
-    'Taxes',
-    'Begginer',
-    'With certificate',
-    'Most rated',
-    'New releases',
+    'Ahorro',
+    'Acciones',
+    'Economía personal',
+    'Impuestos',
+    'Principiante',
+    'Con certificado',
+    'Mejor valorados',
+    'Novedades',
   ];
 
   const [topicFilters, setTopicFilters] = useState<boolean[]>(
@@ -17,22 +17,22 @@ const FilterByCourse: React.FC = () => {
   );
 
   const Duration = [
-    '0-1 Hour',
-    '1-3 Hours',
-    '3-6 Hours',
-    '6-12 Hours',
-    '12-24 Hours',
-    '24+ Hours',
+    '0-1 horas',
+    '1-3 horas',
+    '3-6 horas',
+    '6-12 horas',
+    '12-24 horas',
+    'Más de 24 horas',
   ];
 
-  const Price = ['Paid', 'Free'];
+  const Price = ['De pago', 'Gratis'];
 
   return (
     <div className="bg-bgComponents h-full p-7 rounded-xl">
       <div>
-        <h2 className="text-3xl font-bold pb-5">Filter by</h2>
+        <h2 className="text-3xl font-bold pb-5">Filtrar por</h2>
         <div>
-          <h3 className="text-2xl border-b-2 border-white font-bold">Topic</h3>
+          <h3 className="text-2xl border-b-2 border-white font-bold">Tema</h3>
           <ul className="p-4 flex flex-col gap-4">
             {Topic.map((t, index) => (
               <div className="flex justify-between" key={t}>
@@ -56,7 +56,7 @@ const FilterByCourse: React.FC = () => {
 
         <div>
           <h3 className="text-2xl border-b-2 border-white font-bold">
-            Duration
+            Duración
           </h3>
           <ul className="p-4 flex flex-col gap-4">
             {Duration.map((t, index) => (
@@ -69,7 +69,7 @@ const FilterByCourse: React.FC = () => {
         </div>
 
         <div>
-          <h3 className="text-2xl border-b-2 border-white font-bold">Price</h3>
+          <h3 className="text-2xl border-b-2 border-white font-bold">Precio</h3>
           <ul className="p-4 flex flex-col gap-4">
             {Price.map((t, index) => (
               <li className="p-1" key={t}>

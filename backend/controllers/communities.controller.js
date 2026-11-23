@@ -7,7 +7,7 @@ export const getAllCommunities = async (req, response) => {
   } catch (error) {
     response.status(500).json(
       {
-        message: 'error al obtenes las comunidades',
+        message: 'Error al obtener las comunidades',
       },
       error,
     );

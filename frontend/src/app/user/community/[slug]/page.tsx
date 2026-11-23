@@ -202,7 +202,7 @@ export default function CommunityDetailPage() {
 
       <div className="space-y-4">
         {posts.length === 0 ? (
-          <p>No hay posts en esta comunidad.</p>
+          <p>No hay publicaciones en esta comunidad.</p>
         ) : (
           posts.map((post) => (
             <article

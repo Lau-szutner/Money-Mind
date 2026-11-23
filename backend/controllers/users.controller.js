@@ -91,7 +91,7 @@ const getUsers = async (req, res) => {
   } catch (error) {
     res
       .status(404)
-      .json({ error: 'No se encontro usuarios', message: error.message });
+      .json({ error: 'No se encontraron usuarios', message: error.message });
   }
 };
 
@@ -99,7 +99,7 @@ const doLogin = async (req, res) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
-    return res.status(400).json({ error: 'Missing required fields' });
+    return res.status(400).json({ error: 'Faltan campos requeridos' });
   }
 
   try {
@@ -108,7 +108,7 @@ const doLogin = async (req, res) => {
     const token = generateToken(user);
 
     return res.status(200).json({
-      message: 'Login successful',
+      message: 'Inicio de sesión exitoso',
       token,
       user: {
         id: user.id,
@@ -117,11 +117,11 @@ const doLogin = async (req, res) => {
       },
     });
   } catch (error) {
-    if (
-      error.message === 'User not found' ||
-      error.message === 'Incorrect password'
-    ) {
-      return res.status(401).json({ error: error.message });
+    if (error.message === 'User not found') {
+      return res.status(401).json({ error: 'No se encontró el usuario' });
+    }
+    if (error.message === 'Incorrect password') {
+      return res.status(401).json({ error: 'La contraseña es incorrecta' });
     }
 
     return res.status(500).json({ error: error.message });

@@ -2,7 +2,11 @@ import React, { useState } from 'react';
 import Cookies from 'js-cookie';
 import * as z from 'zod';
 
-import { categoryIncomeData, categorySpendData } from '@/app/utils/categories';
+import {
+  categoryIncomeData,
+  categorySpendData,
+  getCategoryLabel,
+} from '@/app/utils/categories';
 const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
 type NewTransactionProps = {
@@ -12,9 +16,9 @@ type NewTransactionProps = {
 };
 
 const newTransactionSchema = z.object({
-  title: z.string().trim().min(1, 'El titulo es obligatorio'),
+  title: z.string().trim().min(1, 'El título es obligatorio'),
   description: z.string().trim().min(1, 'La descripción es obligatoria'),
-  category: z.string().min(1, 'La categoria es obligatoria'),
+  category: z.string().min(1, 'La categoría es obligatoria'),
   date: z.string().min(1, 'La fecha es obligatoria'),
   amount: z.string().min(1, 'El monto es obligatorio'),
   type: z.string(),
@@ -129,7 +133,7 @@ export const NewTransaction = ({
           <input
             type="text"
             className="p-1 rounded w-full text-gray-500 text-center bg-foreground placeholder:text-gray-500"
-            placeholder="Titulo"
+            placeholder="Título"
             name="title"
             value={transactionData.title}
             onChange={handleChangeData}
@@ -153,12 +157,12 @@ export const NewTransaction = ({
             {type === 'income'
               ? categoryIncomeData.map((category, index) => (
                   <option value={category} key={index}>
-                    {category}
+                    {getCategoryLabel(category)}
                   </option>
                 ))
               : categorySpendData.map((category, index) => (
                   <option value={category} key={index}>
-                    {category}
+                    {getCategoryLabel(category)}
                   </option>
                 ))}
           </select>
@@ -166,7 +170,7 @@ export const NewTransaction = ({
           <input
             type="date"
             className="p-1 rounded w-full text-gray-500 text-center bg-foreground [&::-webkit-datetime-edit]:justify-center [&::-webkit-datetime-edit]:flex"
-            placeholder="date"
+            placeholder="Fecha"
             name="date"
             value={transactionData.date}
             onChange={handleChangeData}

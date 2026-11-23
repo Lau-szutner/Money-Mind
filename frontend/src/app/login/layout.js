@@ -1,6 +1,6 @@
 export const metadata = {
-  title: 'Money Mind - Login',
-  description: '...',
+  title: 'Money Mind - Iniciar sesión',
+  description: 'Iniciá sesión o registrate en MoneyMind.',
 };
 
 export default function RootLayout({ children }) {

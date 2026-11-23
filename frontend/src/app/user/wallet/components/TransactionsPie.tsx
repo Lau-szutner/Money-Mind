@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import { formatNumber } from '@/app/utils/formatters';
+import { getCategoryLabel } from '@/app/utils/categories';
 import {
   PieChart,
   Pie,
@@ -102,7 +103,7 @@ const renderActiveShape = ({
   return (
     <g>
       <text x={cx} y={cy} dy={8} textAnchor="middle" fill={fill}>
-        {payload.category}
+        {getCategoryLabel(payload.category)}
       </text>
       <Sector
         cx={cx}
@@ -225,7 +226,7 @@ export const TransactionsPie = ({
                 backgroundColor: getCategoryColor(entry.category),
               }}
             >
-              <p className="truncate">{entry.category}</p>
+              <p className="truncate">{getCategoryLabel(entry.category)}</p>
               <p className="shrink-0">
                 {totalExpenses > 0
                   ? ((entry.value / totalExpenses) * 100).toFixed(2)

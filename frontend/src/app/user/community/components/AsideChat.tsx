@@ -9,7 +9,7 @@ export const ChatsSection = () => {
   return (
     <section className="h-fit rounded-xl bg-bgComponents p-5">
       <SectionHeading
-        title="Chats"
+        title="Conversaciones"
         expanded={isExpanded}
         controlsId="chat-list"
         onToggle={() => setIsExpanded((expanded) => !expanded)}

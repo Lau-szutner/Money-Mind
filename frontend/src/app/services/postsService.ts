@@ -31,7 +31,7 @@ export const getFeedPosts = async (): Promise<CommunityPostResponse[]> => {
     if (res.status === 401) {
       throw new Error('No tienes permisos o tu sesión expiró');
     }
-    throw new Error('Error al cargar los posts de tu feed');
+    throw new Error('Error al cargar las publicaciones de tu inicio');
   }
 
   const data: CommunityPostResponse[] = await res.json();
@@ -187,7 +187,7 @@ export const createPost = async (data: {
 
   if (!response.ok) {
     const errorData = await response.json();
-    throw new Error(errorData.error || 'No se pudo crear el post');
+    throw new Error(errorData.error || 'No se pudo crear la publicación');
   }
   return response.json();
 };
@@ -209,7 +209,9 @@ export const updatePost = async (
   });
 
   if (!response.ok) {
-    throw new Error(await getApiError(response, 'No se pudo editar el post'));
+    throw new Error(
+      await getApiError(response, 'No se pudo editar la publicación'),
+    );
   }
 };
 
@@ -225,6 +227,8 @@ export const deletePost = async (postId: number): Promise<void> => {
   });
 
   if (!response.ok) {
-    throw new Error(await getApiError(response, 'No se pudo eliminar el post'));
+    throw new Error(
+      await getApiError(response, 'No se pudo eliminar la publicación'),
+    );
   }
 };

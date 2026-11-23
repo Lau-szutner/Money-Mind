@@ -1,5 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { categorySpendData, categoryIncomeData } from '@/app/utils/categories';
+import {
+  categorySpendData,
+  categoryIncomeData,
+  getCategoryLabel,
+} from '@/app/utils/categories';
 import { formatNumber, formatShortDate } from '@/app/utils/formatters';
 const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
@@ -143,7 +147,7 @@ export const Transaction = ({
             )}
             <div>
               <p className="font-bold">{title}</p>
-              <p>{category}</p>
+              <p>{getCategoryLabel(category)}</p>
             </div>
           </div>
           <div className={`flex flex-col items-end`}>
@@ -176,7 +180,7 @@ export const Transaction = ({
             <input
               type="text"
               name="title"
-              placeholder="Title"
+              placeholder="Título"
               value={transactionData.title}
               onChange={handleChange}
               className="p-2 border rounded text-black w-full bg-foreground"
@@ -204,12 +208,12 @@ export const Transaction = ({
               {type === 'income'
                 ? categoryIncomeData.map((category, index) => (
                     <option value={category} key={index}>
-                      {category}
+                      {getCategoryLabel(category)}
                     </option>
                   ))
                 : categorySpendData.map((category, index) => (
                     <option value={category} key={index}>
-                      {category}
+                      {getCategoryLabel(category)}
                     </option>
                   ))}
             </select>
@@ -219,7 +223,7 @@ export const Transaction = ({
             <input
               type="date"
               className="p-2 border rounded text-black w-full bg-foreground"
-              placeholder="date"
+              placeholder="Fecha"
               name="date"
               value={transactionData.date}
               onChange={handleChange}
@@ -242,7 +246,7 @@ export const Transaction = ({
             className="bg-redSpend rounded-md py-1 w-full"
             onClick={handleDelete}
           >
-            Eliminar gasto
+            Eliminar transacción
           </button>
         </form>
       ) : (

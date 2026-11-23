@@ -163,7 +163,7 @@ export default function Wallet() {
   if (loading) {
     return (
       <div className="h-full w-full grid place-items-center">
-        <div>Loading...</div>
+        <div>Cargando...</div>
       </div>
     );
   }

@@ -7,7 +7,7 @@ const CommunitySideBar = (props: CommunitySideBarProps) => (
     <button
       type="button"
       onClick={props.onCreatePost}
-      className="w-full rounded-md bg-bgComponents px-5 py-3 text-left font-semibold transition hover:bg-green-600 focus:ring-2 focus:ring-greenIn"
+      className="w-full rounded-md bg-bgComponents px-5 py-3 text-left font-semibold transition hover:bg-green-600 focus:ring-2 focus:ring-greenIn cursor-pointer"
     >
       + Nueva publicación
     </button>

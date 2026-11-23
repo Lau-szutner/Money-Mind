@@ -25,7 +25,7 @@ export default function Home() {
               src="/banner.png"
               width={1000}
               height={100}
-              alt="Money mind logo"
+              alt="Logotipo de MoneyMind"
               className="object-contain h-full w-full"
             />
           </div>
@@ -47,10 +47,10 @@ export default function Home() {
               </p>
             </div>
 
-            {/* Wallet */}
+            {/* Billetera */}
             <div className="bg-bgComponents rounded-xl p-6 border border-neutral-800 space-y-3 transition-colors duration-300 ease-in-out hover:border-greenIn">
               <h3 className="text-xl font-bold text-greenIn">
-                Wallet inteligente
+                Billetera inteligente
               </h3>
               <p className="text-sm text-gray-400">
                 Cargá tu sueldo, registrá tus gastos y visualizá tus finanzas.
