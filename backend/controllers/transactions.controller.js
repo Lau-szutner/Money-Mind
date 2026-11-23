@@ -1,4 +1,5 @@
 import Transaction from '../models/walletModels/Transaction.js'; // Cambio de Spend a Transaction
+import { Goal, GoalContribution } from '../models/index.js';
 import { isValidTransaction } from '../utils/walletValidation.js';
 
 import { where } from 'sequelize';
@@ -220,18 +221,43 @@ const getTransactionsByMonth = async (req, res) => {
       endDate: formattedEnd,
     });
 
-    const gastos = await Transaction.findAll({
-      where: {
-        fk_user_id: userId,
-        date: {
-          [Op.between]: [formattedStart, formattedEnd],
+    const [gastos, aportes] = await Promise.all([
+      Transaction.findAll({
+        where: {
+          fk_user_id: userId,
+          date: {
+            [Op.between]: [formattedStart, formattedEnd],
+          },
         },
-      },
-    });
+      }),
+      GoalContribution.findAll({
+        where: {
+          fk_user_id: userId,
+          date: {
+            [Op.between]: [formattedStart, formattedEnd],
+          },
+        },
+        include: [{ model: Goal, attributes: ['title'], required: true }],
+      }),
+    ]);
 
-    console.log(gastos);
+    const contributionTransactions = aportes.map((contribution) => ({
+      id: `goal-contribution-${contribution.id}`,
+      title: `Aporte a ${contribution.Goal.title}`,
+      description: `Aporte a la meta ${contribution.Goal.title}`,
+      category: 'Metas',
+      photo: null,
+      date: contribution.date,
+      type: 'expense',
+      amount: contribution.amount,
+      isGoalContribution: true,
+    }));
 
-    res.status(200).json(gastos);
+    const monthlyTransactions = [...gastos, ...contributionTransactions].sort(
+      (first, second) => new Date(second.date) - new Date(first.date),
+    );
+
+    res.status(200).json(monthlyTransactions);
   } catch (error) {
     console.error('❌ Error al obtener transacciones por mes:', error);
     res.status(500).json({ message: 'Error interno del servidor' });

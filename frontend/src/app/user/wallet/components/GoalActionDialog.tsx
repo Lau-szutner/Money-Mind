@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import type { Goal, GoalDialogMode } from './goalTypes';
+import type { Goal, GoalDialogMode } from '../../../types/goalTypes';
 
 type GoalActionDialogProps = {
   goal: Goal;
@@ -9,11 +9,7 @@ type GoalActionDialogProps = {
   month: string;
   onClose: () => void;
   onDeleteGoal: (goalId: number) => Promise<void>;
-  onContribute: (
-    goalId: number,
-    amount: number,
-    date: string,
-  ) => Promise<void>;
+  onContribute: (goalId: number, amount: number, date: string) => Promise<void>;
 };
 
 const getDefaultContributionDate = (month: string) => {
@@ -77,8 +73,7 @@ export const GoalActionDialog = ({
     await performAction(() => onContribute(goal.id, parsedAmount, date));
   };
 
-  const handleDelete = () =>
-    performAction(() => onDeleteGoal(goal.id));
+  const handleDelete = () => performAction(() => onDeleteGoal(goal.id));
 
   return (
     <div

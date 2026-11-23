@@ -1,17 +1,17 @@
 'use client';
 
-import Cookies from 'js-cookie';
 import { useCallback, useEffect, useState } from 'react';
+import { useAuthContext } from '@/context/AuthProvider';
 import { GoalActionDialog } from './GoalActionDialog';
 import { GoalCard } from './GoalCard';
 import { GoalForm } from './GoalForm';
-import type { Goal, GoalDialogMode, NewGoalInput } from './goalTypes';
+import type { Goal, GoalDialogMode, NewGoalInput } from '@/app/types/goalTypes';
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
 type GoalsProps = {
   month: string;
-  onMonthlyContributionsChange: (amount: number) => void;
+  onTransactionsChanged: () => void;
 };
 
 type ActiveDialog = {
@@ -19,14 +19,14 @@ type ActiveDialog = {
   goal: Goal;
 };
 
-export const Goals = ({ month, onMonthlyContributionsChange }: GoalsProps) => {
+export const Goals = ({ month, onTransactionsChanged }: GoalsProps) => {
+  const { token } = useAuthContext();
   const [goals, setGoals] = useState<Goal[]>([]);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [activeDialog, setActiveDialog] = useState<ActiveDialog | null>(null);
   const [error, setError] = useState('');
 
   const loadGoals = useCallback(async () => {
-    const token = Cookies.get('authToken');
     if (!token) return;
 
     try {
@@ -39,34 +39,20 @@ export const Goals = ({ month, onMonthlyContributionsChange }: GoalsProps) => {
       }
 
       const loadedGoals: Goal[] = await response.json();
-      const monthlyContributions = loadedGoals.reduce(
-        (total, goal) =>
-          total +
-          goal.contributions.reduce(
-            (goalTotal, contribution) =>
-              goalTotal +
-              (contribution.date.startsWith(month)
-                ? Number(contribution.amount)
-                : 0),
-            0,
-          ),
-        0,
-      );
-
       setGoals(loadedGoals);
-      onMonthlyContributionsChange(monthlyContributions);
       setError('');
     } catch {
       setError('No se pudieron cargar las metas');
     }
-  }, [month, onMonthlyContributionsChange]);
+  }, [token]);
 
   useEffect(() => {
     loadGoals();
   }, [loadGoals]);
 
   const createGoal = async (goal: NewGoalInput) => {
-    const token = Cookies.get('authToken');
+    if (!token) throw new Error('No hay una sesión activa');
+
     const response = await fetch(`${apiUrl}wallet/goals`, {
       method: 'POST',
       headers: {
@@ -86,7 +72,8 @@ export const Goals = ({ month, onMonthlyContributionsChange }: GoalsProps) => {
   };
 
   const deleteGoal = async (goalId: number) => {
-    const token = Cookies.get('authToken');
+    if (!token) throw new Error('No hay una sesión activa');
+
     const response = await fetch(`${apiUrl}wallet/goals/${goalId}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token}` },
@@ -97,6 +84,7 @@ export const Goals = ({ month, onMonthlyContributionsChange }: GoalsProps) => {
     }
 
     await loadGoals();
+    onTransactionsChanged();
   };
 
   const contributeToGoal = async (
@@ -104,7 +92,8 @@ export const Goals = ({ month, onMonthlyContributionsChange }: GoalsProps) => {
     amount: number,
     date: string,
   ) => {
-    const token = Cookies.get('authToken');
+    if (!token) throw new Error('No hay una sesión activa');
+
     const response = await fetch(
       `${apiUrl}wallet/goals/${goalId}/contributions`,
       {
@@ -122,6 +111,7 @@ export const Goals = ({ month, onMonthlyContributionsChange }: GoalsProps) => {
     }
 
     await loadGoals();
+    onTransactionsChanged();
   };
 
   const showDialog = (mode: GoalDialogMode, goal: Goal) => {

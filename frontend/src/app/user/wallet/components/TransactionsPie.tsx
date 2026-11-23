@@ -23,7 +23,6 @@ type Transaction = {
 // type main componente, receiving transaction array as prop
 type TransactionsPieProps = {
   transactions: Transaction[];
-  totalIncome: number;
 };
 
 type Coordinate = {
@@ -58,6 +57,7 @@ const colorByCategory: Record<string, string> = {
   Tecnología: '#06B6D4',
   Impuestos: '#EF4444',
   Comida: '#F97316',
+  Metas: '#A855F7',
   Bono: '#84CC16',
 };
 
@@ -151,7 +151,6 @@ const renderActiveShape = ({
 
 export const TransactionsPie = ({
   transactions,
-  totalIncome,
 }: TransactionsPieProps) => {
   // group transactons by name and value, used to transactionsData for the pieChart
   // this code takes all the transactions and reduce it to get the total of each one
@@ -177,12 +176,12 @@ export const TransactionsPie = ({
     return acc;
   }, []);
 
-  // add all the values to get the total and percentajes
-  // console.log(transactionsData);
-  const total = transactionsData.reduce((acc, curr) => acc + curr.value, 0);
-
   const totalSpendByMonth = transactionsData.filter(
     (transaction) => transaction.type !== 'income',
+  );
+  const totalExpenses = totalSpendByMonth.reduce(
+    (total, transaction) => total + transaction.value,
+    0,
   );
 
   return (
@@ -191,7 +190,7 @@ export const TransactionsPie = ({
         Gastos por categoria
       </h1>
       <h2 className="font-semibold text-xl">
-        Total: ${formatNumber(total - totalIncome)}
+        Total: ${formatNumber(totalExpenses)}
       </h2>
 
       <ResponsiveContainer width="100%" height={500}>
@@ -217,7 +216,7 @@ export const TransactionsPie = ({
       </ResponsiveContainer>
       <ul className="flex flex-wrap gap-2 w-full">
         {transactionsData
-          .filter((transaction) => transaction.category !== 'Salario')
+          .filter((transaction) => transaction.type !== 'income')
           .map((entry, index) => (
             <li
               key={index}
@@ -228,7 +227,10 @@ export const TransactionsPie = ({
             >
               <p className="truncate">{entry.category}</p>
               <p className="shrink-0">
-                {((entry.value / total) * 100).toFixed(2)}%
+                {totalExpenses > 0
+                  ? ((entry.value / totalExpenses) * 100).toFixed(2)
+                  : '0.00'}
+                %
               </p>
             </li>
           ))}

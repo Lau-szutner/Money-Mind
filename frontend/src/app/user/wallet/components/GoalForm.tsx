@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import type { NewGoalInput } from './goalTypes';
+import type { NewGoalInput } from '../../../types/goalTypes';
 
 type GoalFormProps = {
   onCreateGoal: (goal: NewGoalInput) => Promise<void>;

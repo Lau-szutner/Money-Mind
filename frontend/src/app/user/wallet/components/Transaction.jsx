@@ -13,6 +13,7 @@ export const Transaction = ({
   amount,
   token,
   id,
+  isGoalContribution = false,
   onUpdate,
 }) => {
   const [edit, setEdit] = useState(false);
@@ -114,16 +115,29 @@ export const Transaction = ({
           edit ? 'rounded-t-lg' : 'rounded-lg'
         }`}
         onClick={() => {
-          setEdit(!edit);
+          if (!isGoalContribution) setEdit(!edit);
         }}
       >
-        <div className="flex justify-between w-full cursor-pointer text-black">
+        <div
+          className={`flex justify-between w-full text-black ${
+            isGoalContribution ? 'cursor-default' : 'cursor-pointer'
+          }`}
+        >
           <div className="flex">
-            <img
-              src={`/transactionIcons/${category}.svg`}
-              alt=""
-              className="w-10 mr-5"
-            />
+            {isGoalContribution ? (
+              <div
+                aria-hidden="true"
+                className="mr-5 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-purple-600 font-bold text-white"
+              >
+                M
+              </div>
+            ) : (
+              <img
+                src={`/transactionIcons/${category}.svg`}
+                alt=""
+                className="w-10 mr-5"
+              />
+            )}
             <div>
               <p className="font-bold">{title}</p>
               <p>{category}</p>
@@ -145,7 +159,7 @@ export const Transaction = ({
         </div>
       </div>
 
-      {edit ? (
+      {edit && !isGoalContribution ? (
         <form
           className="w-full flex flex-col gap-2 h-full p-5 bg-[#323232] rounded-b-lg"
           onSubmit={handleUpdate}

@@ -77,6 +77,7 @@ export const TransactionsList = ({
                     amount={transaction.amount}
                     token={token}
                     id={transaction.id}
+                    isGoalContribution={transaction.isGoalContribution}
                     onUpdate={refreshTransactions}
                   />
                 ))}

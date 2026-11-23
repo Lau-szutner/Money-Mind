@@ -21,6 +21,7 @@ type Transaction = {
   type: 'income' | 'expense';
   amount: string;
   title: string;
+  isGoalContribution?: boolean;
   [key: string]: any; // Extra props permitidas
 };
 
@@ -38,7 +39,13 @@ export default function Wallet() {
   const [income, setIncome] = useState(0);
   const [spends, setSpends] = useState(0);
   const [balance, setBalance] = useState(0);
-  const [monthlyGoalContributions, setMonthlyGoalContributions] = useState(0);
+
+  const monthlyGoalContributions = transactions.reduce(
+    (total, transaction) =>
+      total +
+      (transaction.isGoalContribution ? Number(transaction.amount) : 0),
+    0,
+  );
 
   const [selectedMonth, setSelectedMonth] = useState<string>(() => {
     const savedMonth = Cookies.get('selectedMonth');
@@ -111,7 +118,9 @@ export default function Wallet() {
           0,
         );
 
-        const expenses = data.filter((item) => item.type === 'expense');
+        const expenses = data.filter(
+          (item) => item.type === 'expense' && !item.isGoalContribution,
+        );
         const totalSpends = expenses.reduce(
           (acc, item) => acc + parseFloat(item.amount),
           0,
@@ -129,6 +138,12 @@ export default function Wallet() {
     [user.token],
   );
 
+  const refreshSelectedMonth = useCallback(() => {
+    if (!selectedMonth) return;
+    const [yearStr, monthStr] = selectedMonth.split('-');
+    fetchTransactions(Number(yearStr), Number(monthStr));
+  }, [fetchTransactions, selectedMonth]);
+
   // Cuando auth está listo y hay mes seleccionado, llamo fetch
   useEffect(() => {
     if (user.authReady && selectedMonth) {
@@ -144,10 +159,6 @@ export default function Wallet() {
       .padStart(2, '0')}`;
     setSelectedMonth(monthStr);
   };
-
-  const handleMonthlyContributionsChange = useCallback((amount: number) => {
-    setMonthlyGoalContributions(amount);
-  }, []);
 
   if (loading) {
     return (
@@ -169,32 +180,22 @@ export default function Wallet() {
               monthlyGoalContributions={formatNumber(monthlyGoalContributions)}
               availableBalance={formatNumber(balance - monthlyGoalContributions)}
               onDateSelected={handleDateSelected}
-              onTransactionAdded={() => {
-                if (selectedMonth) {
-                  const [yearStr, monthStr] = selectedMonth.split('-');
-                  fetchTransactions(Number(yearStr), Number(monthStr));
-                }
-              }}
+              onTransactionAdded={refreshSelectedMonth}
               month={selectedMonth}
             />
             <TransactionsList
               transactions={transactions}
               token={user.token || ''}
-              refreshTransactions={() => {
-                if (selectedMonth) {
-                  const [yearStr, monthStr] = selectedMonth.split('-');
-                  fetchTransactions(Number(yearStr), Number(monthStr));
-                }
-              }}
+              refreshTransactions={refreshSelectedMonth}
             />
           </div>
           <div className="grid gap-5 h-fit">
-            <TransactionsPie transactions={transactions} totalIncome={income} />
+            <TransactionsPie transactions={transactions} />
             {/* <Tracker transactions={transactions} /> */}
           </div>
           <Goals
             month={selectedMonth}
-            onMonthlyContributionsChange={handleMonthlyContributionsChange}
+            onTransactionsChanged={refreshSelectedMonth}
           />
         </div>
       </div>
