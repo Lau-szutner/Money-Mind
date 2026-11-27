@@ -432,49 +432,6 @@ paths:
         '500':
           description: Error interno del servidor
 
-    get:
-      summary: Obtener todos los usuarios
-      tags:
-        - Usuarios
-      responses:
-        '200':
-          description: Lista de usuarios obtenida con éxito
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/User'
-        '404':
-          description: No se encontraron usuarios
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  /auth/{id}:
-    get:
-      summary: Obtener un usuario por ID
-      tags:
-        - Usuarios
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        '200':
-          description: Usuario encontrado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/User'
-        '404':
-          description: Usuario no encontrado
-        '500':
-          description: Error del servidor
-
   /auth/login:
     post:
       summary: Iniciar sesión

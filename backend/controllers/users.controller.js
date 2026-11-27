@@ -40,30 +40,6 @@ const createUser = async (req, res) => {
   }
 };
 
-const getUser = async (req, res) => {
-  const { id } = req.params; // Obtén el ID de los parámetros de la URL
-
-  try {
-    // Buscar el usuario por su ID
-    const user = await User.findByPk(id, {
-      attributes: ['id', 'name', 'email', 'register_date'],
-    });
-
-    if (!user) {
-      // Si no se encuentra el usuario, responde con un error
-      return res.status(404).json({ error: 'Usuario no encontrado' });
-    }
-
-    // Si se encuentra el usuario, lo retornamos
-    res.status(200).json(user);
-  } catch (error) {
-    // Manejo de errores
-    res
-      .status(500)
-      .json({ error: 'Error al obtener usuario', message: error.message });
-  }
-};
-
 const getCurrentUser = async (req, res) => {
   try {
     const user = await User.findByPk(req.userId, {
@@ -79,19 +55,6 @@ const getCurrentUser = async (req, res) => {
     res
       .status(500)
       .json({ error: 'Error al obtener usuario', message: error.message });
-  }
-};
-
-const getUsers = async (req, res) => {
-  try {
-    const users = await User.findAll({
-      attributes: ['id', 'name', 'email', 'register_date'],
-    });
-    res.status(200).json(users);
-  } catch (error) {
-    res
-      .status(404)
-      .json({ error: 'No se encontraron usuarios', message: error.message });
   }
 };
 
@@ -128,4 +91,4 @@ const doLogin = async (req, res) => {
   }
 };
 
-export { createUser, getUser, getCurrentUser, getUsers, doLogin };
+export { createUser, getCurrentUser, doLogin };

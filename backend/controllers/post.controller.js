@@ -328,8 +328,13 @@ export const getAllPosts = async (req, res) => {
   try {
     const posts = await Post.findAll({
       include: [
-        { model: User, attributes: ['id', 'name', 'name'] },
-        { model: Community, attributes: ['name', 'slug'] },
+        { model: User, attributes: ['id', 'name'] },
+        {
+          model: Community,
+          attributes: ['name', 'slug'],
+          where: { is_private: false },
+          required: true,
+        },
       ],
       order: [['createdAt', 'DESC']],
     });
