@@ -4,7 +4,7 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "test": "node --test test/walletValidation.test.js",
+    "test": "node --test test",
     "dev": "nodemon app.js",
     "start": "nodemon app.js",
     "dev:local": "dotenv -e .env.local nodemon app.js",

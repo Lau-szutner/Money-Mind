@@ -47,7 +47,6 @@ export interface UserCommunity extends CommunityMembershipBasic {
   User?: {
     id: number;
     name: string;
-    email: string;
   };
 }
 

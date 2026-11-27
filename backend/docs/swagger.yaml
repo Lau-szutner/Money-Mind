@@ -385,7 +385,12 @@ components:
           format: date-time
           readOnly: true
         User:
-          $ref: '#/components/schemas/User'
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
 
 paths:
   /auth/:

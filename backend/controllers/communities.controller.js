@@ -1,4 +1,5 @@
 import { Community, Course, UserCommunity, User } from '../models/index.js';
+import { serializeCommunityMember } from '../utils/communityMembers.js';
 
 export const getAllCommunities = async (req, response) => {
   try {
@@ -308,7 +309,7 @@ export const getCommunityMembers = async (req, response) => {
     // Si es privada, verificar membresía
     if (community.is_private) {
       const membership = await UserCommunity.findOne({
-        where: { user_id: userId, community_id: id },
+        where: { user_id: userId, community_id: id, status: 'active' },
       });
       if (!membership) {
         return response.status(403).json({ error: 'Acceso denegado' });
@@ -316,11 +317,11 @@ export const getCommunityMembers = async (req, response) => {
     }
 
     const members = await UserCommunity.findAll({
-      where: { community_id: id },
-      include: [User],
+      where: { community_id: id, status: 'active' },
+      include: [{ model: User, attributes: ['id', 'name'] }],
     });
 
-    response.status(200).json(members);
+    response.status(200).json(members.map(serializeCommunityMember));
   } catch (error) {
     console.error(error);
     response.status(500).json({ error: 'Error al obtener los miembros' });
