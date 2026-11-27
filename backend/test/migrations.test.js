@@ -1,0 +1,117 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Sequelize } from 'sequelize';
+import initialSchema from '../migrations/20261101_initial_schema.cjs';
+import threadedComments from '../migrations/20261102_add_threaded_post_comments.cjs';
+
+const applicationTables = [
+  'users',
+  'communities',
+  'categories',
+  'transactions',
+  'posts',
+  'post_comments',
+  'Post_Votes',
+  'user_communities',
+  'courses',
+  'goals',
+  'goal_contributions',
+  'Transaction_categories',
+];
+
+test('initial migration creates the schema on an empty database', async () => {
+  const createdTables = [];
+  const queryInterface = {
+    showAllTables: async () => [],
+    createTable: async (name) => createdTables.push(name),
+    addIndex: async () => {},
+  };
+
+  await initialSchema.up(queryInterface, Sequelize);
+
+  assert.deepEqual(createdTables, applicationTables);
+});
+
+test('initial migration adopts a complete existing schema without changing it', async () => {
+  let createdTables = 0;
+  const queryInterface = {
+    showAllTables: async () => applicationTables,
+    createTable: async () => {
+      createdTables += 1;
+    },
+    addIndex: async () => {},
+  };
+
+  await initialSchema.up(queryInterface, Sequelize);
+
+  assert.equal(createdTables, 0);
+});
+
+test('initial migration rejects a partial application schema', async () => {
+  let createdTables = 0;
+  const queryInterface = {
+    showAllTables: async () => ['users'],
+    createTable: async () => {
+      createdTables += 1;
+    },
+    addIndex: async () => {},
+  };
+
+  await assert.rejects(
+    initialSchema.up(queryInterface, Sequelize),
+    /esquema parcial/,
+  );
+  assert.equal(createdTables, 0);
+});
+
+test('threaded comments migration adds only missing schema parts', async () => {
+  const addedColumns = [];
+  const addedIndexes = [];
+  const addedConstraints = [];
+  const queryInterface = {
+    showAllTables: async () => ['post_comments'],
+    describeTable: async () => ({}),
+    addColumn: async (...args) => addedColumns.push(args),
+    showIndex: async () => [],
+    addIndex: async (...args) => addedIndexes.push(args),
+    getForeignKeyReferencesForTable: async () => [],
+    addConstraint: async (...args) => addedConstraints.push(args),
+  };
+
+  await threadedComments.up(queryInterface, Sequelize);
+
+  assert.equal(addedColumns.length, 1);
+  assert.equal(addedIndexes.length, 1);
+  assert.equal(addedConstraints.length, 1);
+});
+
+test('threaded comments migration is idempotent when its schema already exists', async () => {
+  let schemaChanges = 0;
+  const queryInterface = {
+    showAllTables: async () => ['post_comments'],
+    describeTable: async () => ({ parent_comment_id: {} }),
+    addColumn: async () => {
+      schemaChanges += 1;
+    },
+    showIndex: async () => [
+      { fields: [{ attribute: 'parent_comment_id' }] },
+    ],
+    addIndex: async () => {
+      schemaChanges += 1;
+    },
+    getForeignKeyReferencesForTable: async () => [
+      {
+        columnName: 'parent_comment_id',
+        referencedTableName: 'post_comments',
+        referencedColumnName: 'id',
+      },
+    ],
+    addConstraint: async () => {
+      schemaChanges += 1;
+    },
+  };
+
+  await threadedComments.up(queryInterface, Sequelize);
+
+  assert.equal(schemaChanges, 0);
+});

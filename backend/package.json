@@ -5,10 +5,14 @@
   "type": "module",
   "scripts": {
     "test": "node --test test",
-    "dev": "nodemon app.js",
-    "start": "nodemon app.js",
-    "dev:local": "dotenv -e .env.local nodemon app.js",
-    "dev:cloud": "dotenv -e .env.cloud nodemon app.js",
+    "db:migrate": "sequelize-cli db:migrate --config config/sequelize.cjs",
+    "db:migrate:status": "sequelize-cli db:migrate:status --config config/sequelize.cjs",
+    "db:migrate:local": "dotenv -e .env.local -- sequelize-cli db:migrate --config config/sequelize.cjs",
+    "db:migrate:cloud": "dotenv -e .env.cloud -- sequelize-cli db:migrate --config config/sequelize.cjs",
+    "dev": "npm run db:migrate && nodemon app.js",
+    "start": "node app.js",
+    "dev:local": "npm run db:migrate:local && dotenv -e .env.local -- nodemon app.js",
+    "dev:cloud": "npm run db:migrate:cloud && dotenv -e .env.cloud -- nodemon app.js",
     "seed": "npm run seed:local",
     "seed:local": "node --env-file=.env.local seeders/usersSeeder.js && node --env-file=.env.local seeders/communitiesSeeder.js && node --env-file=.env.local seeders/categoriesSeeder.js && node --env-file=.env.local seeders/userCommunitiesSeeder.js && node --env-file=.env.local seeders/postsSeeder.js && node --env-file=.env.local seeders/transactionsSeeder.js && node --env-file=.env.local seeders/coursesSeeder.js",
     "seed:realistic": "node --env-file=.env.local seeders/monthRealisticTransactionsSeeder.js"
@@ -31,5 +35,8 @@
     "swagger-ui-express": "^5.0.1",
     "uuid": "^8.3.2",
     "yamljs": "^0.3.0"
+  },
+  "devDependencies": {
+    "sequelize-cli": "^6.6.5"
   }
 }

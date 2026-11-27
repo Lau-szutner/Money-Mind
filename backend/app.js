@@ -12,8 +12,11 @@ import categoryRoutes from './routes/categories.routes.js';
 import jwt from 'jsonwebtoken';
 import YAML from 'yamljs';
 import walletRoutes from './routes/wallet.routes.js';
+import { requireJwtSecret } from './config/jwtUtils.js';
+import sequelize from './config/database.js';
 
 dotenv.config();
+requireJwtSecret();
 
 const app = express();
 const port = process.env.PORT || 4000;
@@ -76,4 +79,13 @@ const startServer = (port) => {
   });
 };
 
-startServer(port);
+const startBackend = async () => {
+  await sequelize.authenticate();
+  console.log('Conexión a MySQL con Sequelize exitosa');
+  startServer(port);
+};
+
+startBackend().catch((error) => {
+  console.error('No se pudo conectar a la base de datos. El servidor no se iniciará:', error);
+  process.exitCode = 1;
+});

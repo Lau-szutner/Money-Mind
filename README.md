@@ -29,31 +29,30 @@ DB_HOST=localhost
 DB_USER=tu_usuario
 DB_PASSWORD=tu_contraseña
 DB_NAME=money_mind_db
+JWT_SECRET_KEY=
 ```
 
-4. La base de datos se crea y sincroniza automáticamente usando Sequelize una vez que fuerces la sincronización. Solo debes asegurarte de que las credenciales en el archivo .env sean correctas.
+`JWT_SECRET_KEY` es obligatoria para iniciar el backend y debe contener al menos 32 bytes aleatorios. Puedes generarla con `openssl rand -base64 32` y guardar el resultado como secreto de entorno. No uses valores de ejemplo ni compartas esta clave.
 
-La conexión y sincronización de la base de datos están configuradas en el archivo backend/config/database.js. Sequelize se encarga de crear las tablas automáticamente cuando el servidor se inicia. La sincronización se realiza con el siguiente fragmento de código en database.js:
+4. Crea la base de datos `money_mind_db` en MySQL y verifica que las credenciales del `.env` sean correctas.
 
-```
-// Sincronización de los modelos con la base de datos
-const syncDatabase = async () => {
-  try {
-    // Sincroniza los modelos con la base de datos
-    await sequelize.sync({ force: false }); // Cambia a `force: true` si quieres reiniciar la base de datos
-    console.log('Base de datos sincronizada');
-  } catch (error) {
-    console.error('Error al sincronizar la base de datos:', error);
-  }
-};
-
-```
-
-5. Ejecuta el proyecto:
+5. Aplica las migraciones desde el directorio `backend`:
 
 ```bash
+cd backend
+npm run db:migrate
+```
+
+La migración inicial crea las tablas si la base está vacía, adopta un esquema que ya contiene todas las tablas de la aplicación y se detiene si encuentra un esquema parcial. Sequelize registra las migraciones aplicadas en `SequelizeMeta`; los cambios de esquema futuros deben agregarse como nuevas migraciones, no mediante `sequelize.sync()`.
+
+6. Ejecuta el proyecto desde la raíz:
+
+```bash
+cd ..
 npm run dev
 ```
+
+En desarrollo, el backend aplica primero las migraciones y después comprueba la conexión a MySQL antes de escuchar. Si la base de datos no está disponible, el proceso termina con error. Para producción, ejecuta `npm run db:migrate` y luego `npm start` desde `backend`.
 
 El servidor correrá en `http://localhost:4000`.
 El frontend correrá en `http://localhost:3000`.

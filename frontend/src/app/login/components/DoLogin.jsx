@@ -41,7 +41,6 @@ const DoLogin = ({ hasAccount }) => {
         login(data.token, data.user);
 
         router.push('/user/wallet');
-        console.log('Inicio de sesión exitoso', data);
       } else {
         console.log('Server responded with error:', data);
 
