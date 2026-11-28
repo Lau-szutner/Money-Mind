@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import type { NewGoalInput } from '../../../types/goalTypes';
+import type { NewGoalInput } from '@/app/types/goalTypes';
 
 type GoalFormProps = {
   onCreateGoal: (goal: NewGoalInput) => Promise<void>;
@@ -10,13 +10,14 @@ type GoalFormProps = {
 export const GoalForm = ({ onCreateGoal }: GoalFormProps) => {
   const [title, setTitle] = useState('');
   const [targetAmount, setTargetAmount] = useState('');
-  const [targetDate, setTargetDate] = useState('');
+  // const [targetDate, setTargetDate] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const parsedAmount = Number(targetAmount);
+
     if (!title.trim() || !Number.isFinite(parsedAmount) || parsedAmount <= 0) {
       setError('Completá un nombre y un monto objetivo válido');
       return;
@@ -28,11 +29,11 @@ export const GoalForm = ({ onCreateGoal }: GoalFormProps) => {
       await onCreateGoal({
         title: title.trim(),
         targetAmount: parsedAmount,
-        targetDate,
+        // targetDate,
       });
       setTitle('');
       setTargetAmount('');
-      setTargetDate('');
+      // setTargetDate('');
     } catch (submitError) {
       setError(
         submitError instanceof Error
@@ -72,12 +73,12 @@ export const GoalForm = ({ onCreateGoal }: GoalFormProps) => {
         }}
         required
       />
-      <input
+      {/* <input
         className="w-full rounded bg-foreground p-2 text-center text-gray-600"
         type="date"
         value={targetDate}
         onChange={(event) => setTargetDate(event.target.value)}
-      />
+      /> */}
       {error && (
         <p className="text-center text-sm text-red-400" role="alert">
           {error}

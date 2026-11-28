@@ -16,7 +16,7 @@ export type Goal = {
 export type NewGoalInput = {
   title: string;
   targetAmount: number;
-  targetDate: string;
+  // targetDate: string;
 };
 
 export type GoalDialogMode = 'contribute' | 'delete';

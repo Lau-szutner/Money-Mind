@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import Cookies from 'js-cookie';
+import React, { useRef, useState } from 'react';
+import { useAuthContext } from '@/context/AuthProvider';
 import * as z from 'zod';
 
 import {
@@ -7,6 +7,7 @@ import {
   categorySpendData,
   getCategoryLabel,
 } from '@/app/utils/categories';
+
 const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
 type NewTransactionProps = {
@@ -20,8 +21,8 @@ const newTransactionSchema = z.object({
   description: z.string().trim().min(1, 'La descripción es obligatoria'),
   category: z.string().min(1, 'La categoría es obligatoria'),
   date: z.string().min(1, 'La fecha es obligatoria'),
-  amount: z.string().min(1, 'El monto es obligatorio'),
-  type: z.string(),
+  amount: z.coerce.number().gt(0, { message: 'El monto debe ser mayor a 0' }),
+  type: z.enum(['income', 'expense']),
 });
 
 export const NewTransaction = ({
@@ -40,8 +41,10 @@ export const NewTransaction = ({
   });
 
   const [formError, setFormError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const isSubmittingRef = useRef(false);
 
-  const token = Cookies.get('authToken');
+  const { token } = useAuthContext();
 
   const handleChangeData = (
     event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
@@ -59,6 +62,10 @@ export const NewTransaction = ({
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+
+    if (isSubmittingRef.current) {
+      return;
+    }
 
     if (!token) {
       console.error('No se encontró el token');
@@ -82,6 +89,9 @@ export const NewTransaction = ({
       setFormError('El monto debe ser mayor a 0');
       return;
     }
+
+    isSubmittingRef.current = true;
+    setIsSubmitting(true);
 
     try {
       const response = await fetch(`${apiUrl}transactions/`, {
@@ -115,6 +125,9 @@ export const NewTransaction = ({
     } catch (error) {
       console.error('Error al enviar el formulario:', error);
       setFormError('No se pudo guardar la transacción. Intentá nuevamente.');
+    } finally {
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
     }
   };
 
@@ -185,11 +198,12 @@ export const NewTransaction = ({
           />
           <button
             type="submit"
-            className={`py-1 px-10  rounded w-full text-white font-semibold shadow-custom ${
+            disabled={isSubmitting}
+            className={`py-1 px-10 rounded w-full text-white font-semibold shadow-custom ${
               type === 'income' ? 'bg-greenIn' : 'bg-redSpend'
-            }`}
+            } ${isSubmitting ? 'opacity-60 cursor-not-allowed' : ''}`}
           >
-            Agregar
+            {isSubmitting ? 'Guardando…' : 'Agregar'}
           </button>
         </form>
       </div>
