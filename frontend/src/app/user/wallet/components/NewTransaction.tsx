@@ -1,5 +1,4 @@
-import React, { useRef, useState } from 'react';
-import { useAuthContext } from '@/context/AuthProvider';
+import React, { useState } from 'react';
 import * as z from 'zod';
 
 import {
@@ -8,10 +7,10 @@ import {
   getCategoryLabel,
 } from '@/app/utils/categories';
 
-const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+import { useCreateTransaction } from '@/app/hooks/useCreateTransaction';
 
 type NewTransactionProps = {
-  type: string;
+  type: 'income' | 'expense';
   title: string;
   onTransactionAdded: () => void;
 };
@@ -41,10 +40,24 @@ export const NewTransaction = ({
   });
 
   const [formError, setFormError] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const isSubmittingRef = useRef(false);
 
-  const { token } = useAuthContext();
+  const {
+    submitTransaction,
+    isSubmitting,
+    error: submitError,
+    clearError,
+  } = useCreateTransaction(() => {
+    setTransactionData({
+      title: '',
+      description: '',
+      category: '',
+      photo: '',
+      date: '',
+      type,
+      amount: '',
+    });
+    onTransactionAdded();
+  });
 
   const handleChangeData = (
     event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
@@ -58,78 +71,24 @@ export const NewTransaction = ({
     if (formError) {
       setFormError('');
     }
+    clearError();
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
 
-    if (isSubmittingRef.current) {
-      return;
-    }
-
-    if (!token) {
-      console.error('No se encontró el token');
-      return;
-    }
-
     const result = newTransactionSchema.safeParse(transactionData);
+
     if (!result.success) {
       const firstError = result.error.issues[0]?.message;
       setFormError(firstError || 'Revisa los campos');
       return;
-    } else {
-      result.data;
     }
 
-    const validData = result.data;
-
-    const parsedAmount = Number(transactionData.amount);
-
-    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
-      setFormError('El monto debe ser mayor a 0');
-      return;
-    }
-
-    isSubmittingRef.current = true;
-    setIsSubmitting(true);
-
-    try {
-      const response = await fetch(`${apiUrl}transactions/`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ ...validData, amount: parsedAmount }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Error al enviar los datos');
-      }
-
-      await response.json();
-
-      if (onTransactionAdded) {
-        onTransactionAdded();
-      }
-
-      setTransactionData({
-        title: '',
-        description: '',
-        category: '',
-        photo: '',
-        date: '',
-        type: type,
-        amount: '',
-      });
-    } catch (error) {
-      console.error('Error al enviar el formulario:', error);
-      setFormError('No se pudo guardar la transacción. Intentá nuevamente.');
-    } finally {
-      isSubmittingRef.current = false;
-      setIsSubmitting(false);
-    }
+    await submitTransaction(result.data);
   };
+
+  const displayedError = formError || submitError;
 
   return (
     <div>
@@ -137,9 +96,9 @@ export const NewTransaction = ({
         <p className="font-bold text-center my-2 text-2xl">{title}</p>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-          {formError && (
+          {displayedError && (
             <div className="p-1 text-red-600 bg-red-50 border border-red-200 rounded flex gap-2 justify-center">
-              <span>{formError}</span>
+              <span>{displayedError}</span>
             </div>
           )}
 

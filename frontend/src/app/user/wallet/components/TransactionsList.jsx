@@ -47,44 +47,42 @@ export const TransactionsList = ({
         }
       `}</style>
 
-      <div className="w-full">
-        <div className="component-container flex flex-col gap-5 justify-center items-center">
-          <div className="border-b-2 w-full grid md:grid-cols-2">
-            <h2 className="text-heading-lg font-bold">Transacciones</h2>
-          </div>
-
-          <FilterButton
-            viewIncomes={viewIncomes}
-            setViewIncomes={setViewIncomes}
-            viewSpends={viewSpends}
-            setViewSpends={setViewSpends}
-          />
-
-          {filteredTransactions.length === 0 ? (
-            <p>No hay transacciones disponibles para este filtro.</p>
-          ) : (
-            <div className="transaction-scroll w-full max-h-210 overflow-y-auto pr-1">
-              <ul className="w-full flex flex-col gap-2">
-                {filteredTransactions.map((transaction) => (
-                  <Transaction
-                    key={transaction.id}
-                    title={transaction.title}
-                    description={transaction.description}
-                    category={transaction.category}
-                    photo={transaction.photo}
-                    date={transaction.date}
-                    type={transaction.type}
-                    amount={transaction.amount}
-                    token={token}
-                    id={transaction.id}
-                    isGoalContribution={transaction.isGoalContribution}
-                    onUpdate={refreshTransactions}
-                  />
-                ))}
-              </ul>
-            </div>
-          )}
+      <div className="component-container flex flex-col gap-5 justify-center items-center">
+        <div className="border-b-2 w-full grid md:grid-cols-2">
+          <h2 className="text-heading-lg font-bold">Transacciones</h2>
         </div>
+
+        <FilterButton
+          viewIncomes={viewIncomes}
+          setViewIncomes={setViewIncomes}
+          viewSpends={viewSpends}
+          setViewSpends={setViewSpends}
+        />
+
+        {filteredTransactions.length === 0 ? (
+          <p>No hay transacciones disponibles para este filtro.</p>
+        ) : (
+          <div className="transaction-scroll w-full max-h-210 overflow-y-auto pr-1">
+            <ul className="w-full flex flex-col gap-2">
+              {filteredTransactions.map((transaction) => (
+                <Transaction
+                  key={transaction.id}
+                  title={transaction.title}
+                  description={transaction.description}
+                  category={transaction.category}
+                  photo={transaction.photo}
+                  date={transaction.date}
+                  type={transaction.type}
+                  amount={transaction.amount}
+                  token={token}
+                  id={transaction.id}
+                  isGoalContribution={transaction.isGoalContribution}
+                  onUpdate={refreshTransactions}
+                />
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </>
   );

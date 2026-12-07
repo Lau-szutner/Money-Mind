@@ -96,6 +96,7 @@ const DoLogin = ({ hasAccount }) => {
         <button
           type="button"
           className="hover:underline md:justify-self-end cursor-pointer"
+          onClick={() => router.push('/forgot-password')}
         >
           ¿Olvidaste tu contraseña?
         </button>

@@ -1,286 +1,156 @@
-# Money Mind
+# MoneyMind
 
-Money Mind es una aplicación para la gestión financiera que permite a los usuarios administrar sus ingresos, gastos, presupuestos, logros de ahorro (gastos estimados mensuales) y gastos compartidos con otros usuarios. Además, ofrece la posibilidad de gestionar un portafolio de acciones y CEDEARs.
+**MoneyMind** es una plataforma web de educación financiera desarrollada como proyecto de tesis universitaria. Su propósito es reunir herramientas para organizar las finanzas personales, aprender sobre el manejo del dinero y compartir experiencias con una comunidad.
 
-El proyecto está desarrollado con Next.js para el frontend y Express.js con MySQL para el backend, siguiendo el patrón MVC para una arquitectura organizada y escalable.
+## Visión del proyecto
 
----
+La plataforma se organiza en tres pilares:
 
-## Instalación
+### Wallet — Finanzas personales
 
-1. Clona el repositorio:
+Permite registrar ingresos y gastos, consultar movimientos por período, visualizar balances y gráficos, y definir metas de ahorro con aportes y seguimiento de progreso. La planificación mediante presupuestos forma parte del alcance del módulo.
 
-```bash
-git clone https://github.com/Lau-szutner/Money-Mind.git
-cd Money-Mind
+### Comunidad — Aprendizaje compartido
+
+Ofrece comunidades temáticas donde las personas pueden publicar avances o consultas, participar en conversaciones mediante comentarios y responder a otras publicaciones.
+
+### Educación y cursos
+
+Propone organizar contenidos de educación financiera en cursos estructurados, con información sobre temas, autores y recursos de aprendizaje. El repositorio incluye una base de catálogo y administración de cursos sobre la que se desarrolla esta experiencia educativa.
+
+## Tecnologías
+
+- **Frontend:** Next.js 15 con App Router, React 19, TypeScript y JavaScript, Tailwind CSS 4.
+- **Backend:** Node.js y Express 4.
+- **Persistencia:** MySQL mediante Sequelize 6 y `mysql2`.
+- **Autenticación:** JWT y bcrypt.
+- **Documentación de API:** OpenAPI/Swagger.
+
+El proyecto utiliza npm workspaces: el frontend y el backend se encuentran en paquetes separados y pueden iniciarse juntos desde la raíz.
+
+## Arquitectura y estructura
+
+```text
+.
+├── backend/
+│   ├── config/        # Conexión a MySQL, autenticación y configuración
+│   ├── controllers/   # Lógica de los endpoints
+│   ├── docs/          # Especificación OpenAPI
+│   ├── middlewares/   # Autenticación y controles de acceso
+│   ├── migrations/    # Evolución del esquema de base de datos
+│   ├── models/        # Modelos Sequelize y relaciones
+│   ├── routes/        # Rutas REST por módulo
+│   ├── seeders/       # Datos de ejemplo para desarrollo
+│   └── test/          # Pruebas del backend
+├── frontend/
+│   └── src/
+│       ├── app/       # Páginas y componentes por módulo
+│       └── context/   # Estado compartido de autenticación
+├── diagrams/          # Diagramas de datos
+├── docs/              # Documentación y planificación del proyecto
+└── package.json       # Workspaces y scripts de desarrollo
 ```
 
-2. Instala las dependencias:
+El backend separa rutas, controladores, modelos, middleware y utilidades. El frontend consume la API REST desde páginas y servicios organizados por funcionalidad.
 
-```bash
-npm install
-```
+## Requisitos
 
-3. Configura el archivo `.env`:
+- Node.js 20.6 o posterior y npm.
+- MySQL accesible desde el backend.
 
-```env
-PORT=4000
-DB_HOST=localhost
-DB_USER=tu_usuario
-DB_PASSWORD=tu_contraseña
-DB_NAME=money_mind_db
-JWT_SECRET_KEY=
-```
+La configuración de base de datos utiliza TLS. Asegúrate de que la instancia MySQL permita conexiones TLS.
 
-`JWT_SECRET_KEY` es obligatoria para iniciar el backend y debe contener al menos 32 bytes aleatorios. Puedes generarla con `openssl rand -base64 32` y guardar el resultado como secreto de entorno. No uses valores de ejemplo ni compartas esta clave.
+## Puesta en marcha local
 
-4. Crea la base de datos `money_mind_db` en MySQL y verifica que las credenciales del `.env` sean correctas.
+1. Instala las dependencias desde la raíz:
 
-5. Aplica las migraciones desde el directorio `backend`:
+   ```bash
+   npm install
+   ```
+
+2. Crea los archivos de configuración locales a partir de la plantilla:
+
+   ```bash
+   cp .env.example backend/.env
+   cp .env.example frontend/.env.local
+   ```
+
+3. En `backend/.env`, configura `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` y `DB_PASSWORD` para tu instancia de MySQL. Crea la base de datos indicada.
+
+   Genera `JWT_SECRET_KEY` con `openssl rand -base64 32` y guárdala únicamente en el archivo local. No compartas ni publiques secretos.
+
+4. En `frontend/.env.local`, configura `NEXT_PUBLIC_API_URL` con la URL del backend. Para el entorno local, utiliza `http://localhost:4000/`, incluida la barra final.
+
+5. Ejecuta las migraciones:
+
+   ```bash
+   cd backend
+   npm run db:migrate
+   cd ..
+   ```
+
+6. Inicia el frontend y el backend desde la raíz:
+
+   ```bash
+   npm run dev
+   ```
+
+   El frontend estará disponible en `http://localhost:3000` y la API en `http://localhost:4000`.
+
+### Variables de entorno
+
+La plantilla `.env.example` contiene las variables utilizadas por los paquetes:
+
+| Variable | Descripción |
+| --- | --- |
+| `PORT` | Puerto del backend; por defecto, `4000`. |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Parámetros de conexión a MySQL. |
+| `JWT_SECRET_KEY` | Secreto para firmar y verificar los JWT; debe tener al menos 32 bytes. |
+| `FRONTEND_URL` | Origen adicional autorizado por CORS en el backend. |
+| `NEXT_PUBLIC_API_URL` | URL base de la API consumida por el frontend. |
+| `RENDER_EXTERNAL_URL` | Variable opcional para mostrar la URL del backend en el mensaje de inicio. |
+
+### Correo de recuperación de contraseña (Resend)
+
+El backend envía los mensajes por SMTP mediante Nodemailer. Para habilitar envíos reales:
+
+1. Crea una cuenta en [Resend](https://resend.com/) y agrega un dominio o subdominio que controles. Resend requiere verificarlo antes de permitir envíos.
+2. Publica los registros DNS que Resend indique y espera a que el dominio figure como verificado.
+3. Crea una API key en Resend. En `backend/.env`, configura `SMTP_PASSWORD` con esa clave y `MAIL_FROM` con una dirección del dominio verificado, por ejemplo `Money Mind <no-reply@auth.tudominio.com>`.
+4. Conserva los valores SMTP de Resend de `.env.example` (`smtp.resend.com`, puerto `465`, usuario `resend`, TLS habilitado). En producción, configura esas variables como secretos/variables de entorno del servicio backend y reinícialo.
+
+No publiques la API key ni la guardes en el repositorio. Sin SMTP configurado, el entorno local solo imprime el enlace de recuperación en la terminal del backend; eso no envía un correo.
+
+### Datos de ejemplo
+
+Los seeders son opcionales y están destinados a desarrollo. Para ejecutarlos, crea también `backend/.env.local` (por ejemplo, con `cp .env.example backend/.env.local`) y, desde `backend/`, ejecuta `npm run seed:local` para cargar datos de ejemplo o `npm run seed:realistic` para agregar transacciones de demostración. Utiliza una base de datos de desarrollo.
+
+## API
+
+La API está organizada por módulos:
+
+- `/auth`: registro, inicio de sesión y consulta del usuario autenticado.
+- `/transactions` y `/wallet`: transacciones y metas de ahorro.
+- `/categories`: consulta de categorías.
+- `/communities` y `/posts`: comunidades, publicaciones, votos y comentarios.
+- `/courses`: catálogo y administración de cursos.
+
+La documentación interactiva de Swagger está disponible en `http://localhost:4000/api-docs`.
+
+## Ejecución para producción
+
+Configura las variables de entorno del servidor y una URL pública del backend en `NEXT_PUBLIC_API_URL`. Aplica las migraciones antes de iniciar la API:
 
 ```bash
 cd backend
 npm run db:migrate
+npm start
 ```
 
-La migración inicial crea las tablas si la base está vacía, adopta un esquema que ya contiene todas las tablas de la aplicación y se detiene si encuentra un esquema parcial. Sequelize registra las migraciones aplicadas en `SequelizeMeta`; los cambios de esquema futuros deben agregarse como nuevas migraciones, no mediante `sequelize.sync()`.
-
-6. Ejecuta el proyecto desde la raíz:
+En el frontend, compila y ejecuta la aplicación:
 
 ```bash
-cd ..
-npm run dev
+cd frontend
+npm run build
+npm start
 ```
-
-En desarrollo, el backend aplica primero las migraciones y después comprueba la conexión a MySQL antes de escuchar. Si la base de datos no está disponible, el proceso termina con error. Para producción, ejecuta `npm run db:migrate` y luego `npm start` desde `backend`.
-
-El servidor correrá en `http://localhost:4000`.
-El frontend correrá en `http://localhost:3000`.
-
----
-
-## Endpoints
-
-### 1. Registro y autenticación
-
-<<<<<<< HEAD
-#### 1.1 Registro de Usuario
-
-**POST** `http://localhost:4000/users/`
-=======
-**POST** `/users/`
->>>>>>> 3d875dd (prueba1)
-
-**Request Body:**
-
-```json
-{
-<<<<<<< HEAD
-  "name": "root",
-  "email": "root@example.com",
-  "password": "root"
-=======
-  "name": "Juan Perez",
-  "name": "Juan Perez",
-  "email": "juan@example.com"
->>>>>>> 3d875dd (prueba1)
-}
-```
-
-**Response:**
-
-```json
-{
-  "message": "Usuario registrado",
-  "userId": 1
-}
-```
-
-#### 1.2 Login de Usuario
-
-**POST** `http://localhost:4000/login/`
-
-**Request Body:**
-
-```json
-{
-  "email": "root@example.com",
-  "password": "root"
-}
-```
-
-**Response:**
-
-```json
-{
-  "message": "Login exitoso",
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-}
-```
-
----
-
-### 2. Gestión de Gastos
-
-#### 2.1 Creación de Gasto
-
-**POST** `http://localhost:4000/spends/`
-
-**Request Body:**
-
-```json
-{
-  "title": "Nuevo gasto",
-  "description": "Compra de libros",
-  "category": "Libros",
-  "amount": 12312
-}
-```
-
-**Response:**
-
-```json
-{
-  "message": "Gasto creado",
-  "spendId": 1
-}
-```
-
-#### 2.2 Obtener Todos los Gastos
-
-**GET** `http://localhost:4000/spends/`
-
-**Response:**
-
-```json
-[
-  {
-    "id": 1,
-    "title": "Compra de libros",
-    "description": "Libros de programación",
-    "category": "Libros",
-    "amount": 12312
-  }
-]
-```
-
-#### 2.3 Obtener Gasto por ID
-
-**GET** `http://localhost:4000/spends/:id`
-
-**Response:**
-
-```json
-{
-  "id": 1,
-  "title": "Compra de libros",
-  "description": "Libros de programación",
-  "category": "Libros",
-  "amount": 12312
-}
-```
-
-#### 2.4 Obtener Gastos por Usuario
-
-**GET** `http://localhost:4000/spends/user/:id`
-
-**Response:**
-
-```json
-[
-  {
-    "id": 1,
-    "title": "Cena con amigos",
-    "description": "Restaurante italiano",
-    "category": "Alimentos",
-    "amount": 2000
-  }
-]
-```
-
-#### 2.5 Actualizar Gasto
-
-**PUT** `http://localhost:4000/spends/:id`
-
-**Request Body:**
-
-```json
-{
-  "title": "Cena con amigos",
-  "description": "Cena en restaurante",
-  "category": "Comida",
-  "amount": 2500
-}
-```
-
-**Response:**
-
-```json
-{
-  "id": 1,
-  "title": "Cena con amigos",
-  "description": "Cena en restaurante",
-  "category": "Comida",
-  "amount": 2500
-}
-```
-
-#### 2.6 Eliminar Gasto
-
-**DELETE** `http://localhost:4000/spends/:id`
-
-**Response:**
-
-```json
-{
-  "message": "Gasto eliminado correctamente"
-}
-```
-
----
-
-## Base de Datos
-
-La base de datos `money_mind_db` tiene las siguientes tablas principales:
-
-### **1. users**
-Almacena información de los usuarios registrados.
-
-- `id` (INT, PRIMARY KEY, AUTO_INCREMENT)
-- `name` (VARCHAR)
-- `email` (VARCHAR, UNIQUE)
-- `password` (VARCHAR)
-
-### **2. spends**
-Registra los gastos de cada usuario.
-
-- `id` (INT, PRIMARY KEY, AUTO_INCREMENT)
-- `title` (VARCHAR)
-- `description` (TEXT)
-- `category` (VARCHAR)
-- `amount` (DECIMAL)
-- `user_id` (INT, FOREIGN KEY -> users.id)
-
----
-
-## Autenticación con JWT
-
-- Para acceder a los endpoints de gastos, el usuario debe estar autenticado.
-- Debe enviarse un token JWT en el `Authorization Header`.
-- Ejemplo de autenticación:
-
-```json
-{
-  "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-}
-```
-
----
-
-## Contribución
-Si deseas contribuir al proyecto, haz un fork del repositorio y envía un Pull Request con tus mejoras.
-
----
-
-© 2025 Money Mind
-
