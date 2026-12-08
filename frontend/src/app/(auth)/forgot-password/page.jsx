@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import InputField from '../login/components/InputField';
+import InputField from '@/app/(auth)/login/components/InputField';
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/';
 
