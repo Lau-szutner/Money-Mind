@@ -2,10 +2,12 @@
 
 import React, { useState } from 'react';
 import InputField from './InputField';
+import TermsAndConditionsModal from '@/app/(auth)/login/components/TermsAndConditionsModal';
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/';
 
 const FormRegister = ({ hasAccount }) => {
+  const [showTerms, setShowTerms] = useState(false);
   const [formData, setFormData] = useState({
     email: '',
     name: '',
@@ -51,9 +53,9 @@ const FormRegister = ({ hasAccount }) => {
   return (
     <form
       onSubmit={handleRegister}
-      className="rounded-lg text-xl flex flex-col w-11/12 p-5 gap-5 lg:w-4/12 bg-bgComponents"
+      className="rounded-lg flex flex-col w-11/12 p-5 gap-5 lg:w-4/12 bg-bgComponents"
     >
-      <h1 className="loginFormTitle">Registro</h1>
+      <h1 className="text-heading-lg text-center">Registro</h1>
 
       <InputField
         label="Correo electrónico"
@@ -91,10 +93,18 @@ const FormRegister = ({ hasAccount }) => {
         onChange={handleChange}
       />
 
-      <label htmlFor="subscribeNews ">
-        <input type="checkbox" /> Acepto los{' '}
-        <span className="text-greenIn">términos y condiciones</span>
-      </label>
+      <div className="flex items-center gap-1">
+        <label htmlFor="acceptTerms" className="flex items-center gap-2">
+          <input id="acceptTerms" type="checkbox" required /> Acepto los
+        </label>
+        <button
+          type="button"
+          className="cursor-pointer text-greenIn "
+          onClick={() => setShowTerms(true)}
+        >
+          términos y condiciones
+        </button>
+      </div>
       <button
         type="submit"
         className="p-2 bg-greenIn text-white rounded w-full"
@@ -112,6 +122,10 @@ const FormRegister = ({ hasAccount }) => {
           Iniciar sesión
         </button>
       </div>
+
+      {showTerms && (
+        <TermsAndConditionsModal onClose={() => setShowTerms(false)} />
+      )}
 
       {/* <button
         type="button"

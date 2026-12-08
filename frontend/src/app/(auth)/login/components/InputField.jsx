@@ -25,7 +25,7 @@ const InputField = ({
 
   return (
     <div className={`flex flex-col gap-3 w-full ${inputClassName}`}>
-      <label htmlFor={name} className="text-xl font-semibold">
+      <label htmlFor={name} className="text-body">
         {label}
       </label>
       <input
@@ -35,7 +35,7 @@ const InputField = ({
         onChange={handleChange}
         placeholder={placeholder}
         required
-        className={`bg-[#E2E5E5] h-14 rounded-lg p-4 text-black w-full`}
+        className={`bg-[#E2E5E5] h-14 rounded-lg p-4 text-black text-body w-full`}
       />
     </div>
   );

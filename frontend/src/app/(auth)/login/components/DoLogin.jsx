@@ -66,10 +66,9 @@ const DoLogin = ({ hasAccount }) => {
   return (
     <form
       onSubmit={handleDoLogin}
-      className="bg-bgComponents rounded-lg text-xl grid items-center w-11/12 p-5 gap-5 lg:w-4/12"
+      className="bg-bgComponents rounded-lg grid items-center w-11/12 p-5 gap-5 lg:w-4/12"
     >
-      <h1 className="loginFormTitle">Iniciar sesión</h1>
-
+      <h1 className="text-heading-lg text-center">Iniciar sesión</h1>
       <InputField
         label="Correo electrónico"
         name="email"
@@ -78,7 +77,6 @@ const DoLogin = ({ hasAccount }) => {
         value={formData.email}
         onChange={handleChange}
       />
-
       <InputField
         label="Contraseña"
         name="password"
@@ -87,7 +85,6 @@ const DoLogin = ({ hasAccount }) => {
         value={formData.password}
         onChange={handleChange}
       />
-
       <div className="w-full grid place-items-center gap-2 md:grid-cols-2 md">
         <label className="flex items-center gap-2 md:justify-self-start">
           Recordarme
@@ -101,7 +98,6 @@ const DoLogin = ({ hasAccount }) => {
           ¿Olvidaste tu contraseña?
         </button>
       </div>
-
       {userNotFound && (
         <div className="bg-redSpend p-3 rounded-md text-center">
           No encontramos ese usuario. Ingresá un usuario válido.
@@ -112,14 +108,13 @@ const DoLogin = ({ hasAccount }) => {
           La contraseña es incorrecta. Ingresá una contraseña válida.
         </div>
       )}
-
+      {/* // TODO: Cambiarlo o no a negro? y bold? */}
       <button
         type="submit"
         className="p-2 bg-greenIn text-white rounded w-full cursor-pointer"
       >
         Iniciar sesión
       </button>
-
       <div className="flex gap-3 justify-center">
         <p>¿No tenés una cuenta?</p>
         <button

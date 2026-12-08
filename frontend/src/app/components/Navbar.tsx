@@ -36,12 +36,13 @@ const AuthDisplay = ({ status, userName, onLoginClick }: AuthDisplayProps) => {
 
   if (status === AuthStatus.Unauthenticated) {
     return (
+      // TODO: Cambiar o no el color de este boton?
       <Link
         href="/login"
         className="inline-block bg-greenIn text-black px-4 py-2 rounded-md text-sm font-bold hover:opacity-90 transition"
         onClick={onLoginClick}
       >
-        Iniciar Sesión
+        Iniciar sesión
       </Link>
     );
   }

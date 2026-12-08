@@ -43,10 +43,6 @@ body {
   font-family: InterVariable, sans-serif;
 }
 
-.loginFormTitle {
-  @apply font-bold text-3xl text-center;
-}
-
 .black-buttons {
   background: #353535;
   padding: 5px;

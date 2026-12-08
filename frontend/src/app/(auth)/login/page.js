@@ -14,9 +14,6 @@ export default function Login() {
       ) : (
         <FormRegister hasAccount={() => setHasAccount(true)}></FormRegister>
       )}
-
-      {/* <DoLogin onShow={() => setActiveIndex(0)}></DoLogin>
-      <FormRegister onShow={() => setActiveIndex(1)}></FormRegister> */}
     </div>
   );
 }

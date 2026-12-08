@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 
+// TODO: Implementar envio por email
 export const sendPasswordResetEmail = async ({ to, resetUrl }) => {
   const {
     SMTP_HOST,
