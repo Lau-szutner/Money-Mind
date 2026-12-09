@@ -12,6 +12,13 @@ const CommunitySideBar = (props: CommunitySideBarProps) => (
       + Nueva publicación
     </button>
     <AsideCommunity {...props} />
+    <button
+      type="button"
+      onClick={props.onCreateCommunity}
+      className="w-full rounded-md bg-bgComponents px-5 py-3 text-left font-semibold transition hover:bg-green-600 focus:ring-2 focus:ring-greenIn cursor-pointer"
+    >
+      Crear comunidad
+    </button>
     <ChatsSection />
   </aside>
 );

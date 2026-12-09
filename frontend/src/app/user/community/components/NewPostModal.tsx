@@ -24,7 +24,7 @@ interface NewPostModalProps {
   communities: CommunityBasic[];
 }
 
-const NewPostModal = ({
+export const NewPostModal = ({
   onClose,
   onSubmit,
   communities,
@@ -207,18 +207,19 @@ const NewPostModal = ({
           </div>
         )}
 
-        {/* Botones */}
-        <div className="flex justify-between gap-2">
+        {/* MARK: O&C buttons
+         */}
+        <div className="grid md:grid-cols-2 gap-2">
           <button
             type="submit"
-            className="bg-green-600 hover:bg-green-700 px-4 py-2 rounded transition"
+            className="bg-green-600 hover:bg-green-700 px-4 py-2 rounded transition cursor-pointer"
           >
             Publicar
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded transition"
+            className="bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded transition cursor-pointer"
           >
             Cancelar
           </button>
@@ -227,5 +228,3 @@ const NewPostModal = ({
     </div>
   );
 };
-
-export default NewPostModal;

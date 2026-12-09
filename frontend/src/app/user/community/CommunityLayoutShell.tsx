@@ -1,24 +1,28 @@
 'use client';
-
+// TODO: REVISAR ESTRUCTURA
 import { PropsWithChildren, useCallback, useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import {
+  CommunityCreate,
   CommunityBasic,
   CommunityMembershipBasic,
   PostType,
 } from '@/app/types/communities';
 import {
+  createCommunity,
   fetchAllCommunities,
   fetchCommunityMemberships,
 } from '@/app/services/communityServices';
 import { createPost } from '@/app/services/postsService';
 import CommunitySideBar from '@/app/user/community/components/CommunitySideBar';
-import NewPostModal, {
+import {
+  NewPostModal,
   NewPostData,
 } from '@/app/user/community/components/NewPostModal';
 import { CommunityLayoutProvider } from '@/app/user/community/CommunityLayoutContext';
 import { formatDate } from '@/app/utils/formatters';
 import { useAuthContext } from '@/context/AuthProvider';
+import { NewCommunity } from '@/app/user/community/components/NewCommunity';
 
 export default function CommunityLayoutShell({ children }: PropsWithChildren) {
   const router = useRouter();
@@ -31,6 +35,7 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
   const [communitiesLoading, setCommunitiesLoading] = useState(true);
   const [communitiesError, setCommunitiesError] = useState<string | null>(null);
   const [newPostOpen, setNewPostOpen] = useState(false);
+  const [newCommunity, setNewCommunity] = useState(false);
   const [membershipsLoaded, setMembershipsLoaded] = useState(false);
   const [createdPost, setCreatedPost] = useState<PostType | null>(null);
 
@@ -90,6 +95,22 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
     });
   };
 
+  const handleCreateCommunity = async (data: CommunityCreate) => {
+    const community = await createCommunity(data);
+    setCommunities((current) =>
+      current.some((item) => item.id === community.id)
+        ? current
+        : [...current, community],
+    );
+    setMembershipsLoaded(true);
+    setMemberships((current) =>
+      current.some((item) => item.community_id === community.id)
+        ? current
+        : [...current, { community_id: community.id, status: 'active' }],
+    );
+    setNewCommunity(false);
+  };
+
   const handleCreatedPostHandled = useCallback(() => setCreatedPost(null), []);
 
   const handleCreatePost = async (data: NewPostData) => {
@@ -135,6 +156,7 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
           memberships={memberships}
           loading={communitiesLoading}
           onCreatePost={() => setNewPostOpen((open) => !open)}
+          onCreateCommunity={() => setNewCommunity((open) => !open)}
           onMembershipChange={handleMembershipChange}
         />
 
@@ -153,6 +175,13 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
                 communities={followedCommunities}
               />
             </div>
+          )}
+
+          {newCommunity && (
+            <NewCommunity
+              onSubmit={handleCreateCommunity}
+              onClose={() => setNewCommunity(false)}
+            />
           )}
           {newPostOpen &&
             !communitiesLoading &&

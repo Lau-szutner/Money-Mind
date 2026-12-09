@@ -89,7 +89,9 @@ export const fetchCommunityMemberships =
     return data;
   };
 
-export const createCommunity = async (communityData: CommunityCreate) => {
+export const createCommunity = async (
+  communityData: CommunityCreate,
+): Promise<CommunityBasic> => {
   try {
     const token = Cookies.get('authToken');
 

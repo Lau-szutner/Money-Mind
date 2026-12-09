@@ -1,28 +1,22 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { createCommunity } from '@/app/services/communityServices';
 import { CommunityCreate } from '@/app/types/communities';
 
 interface NewCommunityProps {
-  onClose?: () => void;
-  onCreated?: () => void;
+  onClose: () => void;
+  onSubmit: (data: CommunityCreate) => Promise<void>;
 }
 
-export default function NewCommunity({
-  onClose,
-  onCreated,
-}: NewCommunityProps) {
+export const NewCommunity = ({ onClose, onSubmit }: NewCommunityProps) => {
   const [formData, setFormData] = useState<CommunityCreate>({
     name: '',
     slug: '',
     description: '',
-    image_url: '',
     is_private: false,
   });
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -38,89 +32,93 @@ export default function NewCommunity({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setSubmitError(null);
     try {
-      await createCommunity(formData);
-      if (onCreated) {
-        onCreated();
-      } else {
-        router.push('/user/community');
-      }
-      onClose?.();
-    } catch (error: any) {
-      alert('Error al crear comunidad: ' + error.message);
+      await onSubmit(formData);
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : 'No se pudo crear la comunidad',
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <main className="grid place-items-center w-full p-5">
-      <div className="bg-bgComponents p-10 rounded-xl w-full max-w-md">
-        <h1 className="text-3xl font-bold mb-5">Crear Nueva Comunidad</h1>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium">Nombre *</label>
+    <div className="mb-5 rounded-xl bg-bgComponents p-5">
+      <h1 className="text-xl font-bold mb-5">Crear Nueva Comunidad</h1>
+      {submitError && (
+        <p role="alert" className="mb-4 text-red-400">
+          {submitError}
+        </p>
+      )}
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label className="block text-sm font-medium">Nombre</label>
+          <input
+            type="text"
+            name="name"
+            value={formData.name}
+            onChange={handleChange}
+            required
+            className="w-full p-2 rounded text-black resize-none bg-white"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium">
+            URL personalizada (opcional)
+          </label>
+          <input
+            type="text"
+            name="slug"
+            value={formData.slug}
+            onChange={handleChange}
+            className="w-full p-2 rounded text-black resize-none bg-white"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium">Descripción</label>
+          <textarea
+            name="description"
+            value={formData.description}
+            onChange={handleChange}
+            className="w-full p-2 rounded text-black resize-none bg-white"
+          />
+        </div>
+        <div>
+          <label className="flex items-center">
             <input
-              type="text"
-              name="name"
-              value={formData.name}
+              type="checkbox"
+              name="is_private"
+              checked={formData.is_private}
               onChange={handleChange}
-              required
-              className="w-full p-2 border rounded text-black"
+              className="mr-2"
             />
-          </div>
-          <div>
-            <label className="block text-sm font-medium">
-              URL personalizada (opcional)
-            </label>
-            <input
-              type="text"
-              name="slug"
-              value={formData.slug}
-              onChange={handleChange}
-              className="w-full p-2 border rounded text-black"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium">Descripción</label>
-            <textarea
-              name="description"
-              value={formData.description}
-              onChange={handleChange}
-              className="w-full p-2 border rounded text-black"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium">URL de Imagen</label>
-            <input
-              type="url"
-              name="image_url"
-              value={formData.image_url}
-              onChange={handleChange}
-              className="w-full p-2 border rounded text-black"
-            />
-          </div>
-          <div>
-            <label className="flex items-center">
-              <input
-                type="checkbox"
-                name="is_private"
-                checked={formData.is_private}
-                onChange={handleChange}
-                className="mr-2"
-              />
-              Comunidad privada
-            </label>
-          </div>
+            Comunidad privada
+          </label>
+        </div>
+
+        {/* MARK: O&C buttons
+         */}
+        <div className="grid md:grid-cols-2 gap-2">
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-greenIn text-white p-2 rounded hover:bg-green-600 disabled:opacity-50"
+            className="w-full bg-greenIn text-white p-2 rounded hover:bg-green-600 disabled:opacity-50 cursor-pointer"
           >
             {loading ? 'Creando...' : 'Crear Comunidad'}
           </button>
-        </form>
-      </div>
-    </main>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-full bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded transition cursor-pointer"
+          >
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
   );
-}
+};

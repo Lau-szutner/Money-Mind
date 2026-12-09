@@ -30,6 +30,7 @@ export interface CommunitySideBarProps {
   memberships: CommunityMembershipBasic[];
   loading: boolean;
   onCreatePost: () => void;
+  onCreateCommunity: () => void;
   onMembershipChange: (
     communityId: number,
     status: CommunityMembershipStatus | null,
