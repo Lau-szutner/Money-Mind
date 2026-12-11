@@ -73,9 +73,7 @@ const ChartTransactions: React.FC<ChartProps> = ({ transactions }) => {
   return (
     <div>
       <div className="bg-bgComponents p-10 rounded-lg text-2xl flex flex-col items-center w-full">
-        <h1 className="font-bold text-3xl border-b-2 w-full top-0">
-          Análisis
-        </h1>
+        <h1 className="font-bold text-3xl border-b-2 w-full top-0">Análisis</h1>
 
         <div className="self-start p-5 pl-0">
           <p className="font-light text-xl">

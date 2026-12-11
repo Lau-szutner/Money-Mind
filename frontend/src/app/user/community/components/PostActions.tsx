@@ -30,9 +30,7 @@ export const PostActions = ({
           onClick={onUpvote}
           disabled={voteLoading}
           aria-label={
-            currentVote === 'up'
-              ? 'Quitar voto positivo'
-              : 'Dar voto positivo'
+            currentVote === 'up' ? 'Quitar voto positivo' : 'Dar voto positivo'
           }
           aria-pressed={currentVote === 'up'}
           className={`flex items-center gap-1 rounded px-1 transition hover:text-greenIn disabled:opacity-50 cursor-pointer ${currentVote === 'up' ? 'text-greenIn' : 'text-white'}`}
@@ -54,8 +52,7 @@ export const PostActions = ({
         >
           <Image src="/icons/comments.svg" alt="" width={24} height={24} />
           <span>
-            {commentsCount}{' '}
-            {commentsCount === 1 ? 'comentario' : 'comentarios'}
+            {commentsCount} {commentsCount === 1 ? 'comentario' : 'comentarios'}
           </span>
         </Link>
       ) : (
@@ -67,8 +64,7 @@ export const PostActions = ({
         >
           <Image src="/icons/comments.svg" alt="" width={24} height={24} />
           <span>
-            {commentsCount}{' '}
-            {commentsCount === 1 ? 'comentario' : 'comentarios'}
+            {commentsCount} {commentsCount === 1 ? 'comentario' : 'comentarios'}
           </span>
         </button>
       )}

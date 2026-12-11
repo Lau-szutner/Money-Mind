@@ -3,6 +3,7 @@ import test from 'node:test';
 import { Sequelize } from 'sequelize';
 import initialSchema from '../migrations/20261101_initial_schema.cjs';
 import threadedComments from '../migrations/20261102_add_threaded_post_comments.cjs';
+import communityTopics from '../migrations/20261210_add_community_topics.cjs';
 
 const applicationTables = [
   'users',
@@ -114,4 +115,33 @@ test('threaded comments migration is idempotent when its schema already exists',
   await threadedComments.up(queryInterface, Sequelize);
 
   assert.equal(schemaChanges, 0);
+});
+
+test('community topics migration adds the topics array column', async () => {
+  const addedColumns = [];
+  const queryInterface = {
+    describeTable: async () => ({}),
+    addColumn: async (...args) => addedColumns.push(args),
+  };
+
+  await communityTopics.up(queryInterface, Sequelize);
+
+  assert.equal(addedColumns.length, 1);
+  assert.equal(addedColumns[0][0], 'communities');
+  assert.equal(addedColumns[0][1], 'topics');
+  assert.equal(addedColumns[0][2].type, Sequelize.JSON);
+});
+
+test('community topics migration is idempotent', async () => {
+  let addedColumns = 0;
+  const queryInterface = {
+    describeTable: async () => ({ topics: {} }),
+    addColumn: async () => {
+      addedColumns += 1;
+    },
+  };
+
+  await communityTopics.up(queryInterface, Sequelize);
+
+  assert.equal(addedColumns, 0);
 });

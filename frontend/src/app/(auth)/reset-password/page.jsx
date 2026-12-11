@@ -37,11 +37,14 @@ function ResetPasswordForm() {
 
     setLoading(true);
     try {
-      const response = await fetch(`${apiUrl.replace(/\/+$/, '')}/auth/reset-password`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, password }),
-      });
+      const response = await fetch(
+        `${apiUrl.replace(/\/+$/, '')}/auth/reset-password`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token, password }),
+        },
+      );
       const data = await response.json();
 
       if (!response.ok) {
@@ -86,7 +89,9 @@ function ResetPasswordForm() {
           <div className="bg-redSpend p-3 rounded-md text-center">{error}</div>
         )}
         {message && (
-          <div className="bg-greenIn/20 p-3 rounded-md text-center">{message}</div>
+          <div className="bg-greenIn/20 p-3 rounded-md text-center">
+            {message}
+          </div>
         )}
 
         <button

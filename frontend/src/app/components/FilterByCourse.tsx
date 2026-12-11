@@ -13,7 +13,7 @@ const FilterByCourse: React.FC = () => {
   ];
 
   const [topicFilters, setTopicFilters] = useState<boolean[]>(
-    Array(Topic.length).fill(false)
+    Array(Topic.length).fill(false),
   );
 
   const Duration = [

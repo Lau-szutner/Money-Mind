@@ -24,9 +24,7 @@ export default function AuthenticatedUserLayout({
     return (
       <main className="grid min-h-[50vh] place-items-center p-6 text-center">
         <div className="space-y-4">
-          <p role="alert">
-            No pudimos comprobar tu sesión. {authError}
-          </p>
+          <p role="alert">No pudimos comprobar tu sesión. {authError}</p>
           <button
             type="button"
             onClick={retrySession}
@@ -40,11 +38,12 @@ export default function AuthenticatedUserLayout({
   }
 
   return (
-    <main
-      className="grid min-h-[50vh] place-items-center"
-      aria-live="polite"
-    >
-      <p>{status === AuthStatus.Unauthenticated ? 'Redirigiendo...' : 'Comprobando sesión...'}</p>
+    <main className="grid min-h-[50vh] place-items-center" aria-live="polite">
+      <p>
+        {status === AuthStatus.Unauthenticated
+          ? 'Redirigiendo...'
+          : 'Comprobando sesión...'}
+      </p>
     </main>
   );
 }

@@ -150,9 +150,7 @@ const renderActiveShape = ({
   );
 };
 
-export const TransactionsPie = ({
-  transactions,
-}: TransactionsPieProps) => {
+export const TransactionsPie = ({ transactions }: TransactionsPieProps) => {
   // group transactons by name and value, used to transactionsData for the pieChart
   // this code takes all the transactions and reduce it to get the total of each one
 

@@ -1,5 +1,39 @@
-import { Community, Course, UserCommunity, User } from '../models/index.js';
+import { Op, col, fn, where } from 'sequelize';
+import slugify from 'slugify';
+import {
+  Community,
+  sequelize,
+  UserCommunity,
+  User,
+} from '../models/index.js';
 import { serializeCommunityMember } from '../utils/communityMembers.js';
+
+const normalizeCommunityName = (name) =>
+  typeof name === 'string' ? name.trim() : '';
+
+const isDuplicateCommunityName = async (name, excludedId) => {
+  const conditions = [
+    where(fn('LOWER', fn('TRIM', col('name'))), name.toLowerCase()),
+  ];
+  if (excludedId !== undefined) {
+    conditions.push({ id: { [Op.ne]: excludedId } });
+  }
+  return Community.findOne({ where: { [Op.and]: conditions } });
+};
+
+const isUniqueConstraintError = (error) =>
+  error.name === 'SequelizeUniqueConstraintError';
+
+const createCommunitySlug = async (name) => {
+  const baseSlug = slugify(name, { lower: true, strict: true }) || 'comunidad';
+  let slug = baseSlug;
+  let suffix = 2;
+  while (await Community.findOne({ where: { slug } })) {
+    slug = `${baseSlug}-${suffix}`;
+    suffix += 1;
+  }
+  return slug;
+};
 
 export const getAllCommunities = async (req, response) => {
   try {
@@ -48,17 +82,39 @@ export const getCommunityMembershipsByUser = async (req, response) => {
 };
 
 export const createCommunity = async (req, response) => {
-  const { name, slug, description, image_url, is_private } = req.body;
+  const { slug, description, image_url, is_private, topics } = req.body;
+  const name = normalizeCommunityName(req.body.name);
   const owner_id = req.userId;
 
   try {
+    if (!name) {
+      return response.status(400).json({ error: 'El nombre es obligatorio' });
+    }
+    if (await isDuplicateCommunityName(name)) {
+      return response
+        .status(409)
+        .json({ error: 'Ya existe una comunidad con ese nombre' });
+    }
+    if (
+      topics !== undefined &&
+      (!Array.isArray(topics) || topics.some((topic) => typeof topic !== 'string'))
+    ) {
+      return response
+        .status(400)
+        .json({ error: 'Los temas deben ser una lista de texto' });
+    }
+
     const newCommunity = await Community.create({
       name,
-      slug,
+      slug:
+        typeof slug === 'string' && slug.trim()
+          ? slug.trim()
+          : await createCommunitySlug(name),
       description,
       image_url,
       owner_id,
       is_private: is_private || false,
+      topics: Array.isArray(topics) ? topics : [],
     });
 
     // Asignar al creador como admin
@@ -72,6 +128,11 @@ export const createCommunity = async (req, response) => {
     response.status(201).json(newCommunity);
   } catch (error) {
     console.error(error);
+    if (isUniqueConstraintError(error)) {
+      return response
+        .status(409)
+        .json({ error: 'Ya existe una comunidad con ese nombre o URL' });
+    }
     response.status(500).json({ error: 'Error al crear la comunidad' });
   }
 };
@@ -115,7 +176,7 @@ export const getCommunityById = async (req, response) => {
 
 export const updateCommunity = async (req, response) => {
   const { id } = req.params;
-  const { name, slug, description, image_url, is_private } = req.body;
+  const { slug, description, image_url, is_private, topics } = req.body;
   const userId = req.userId;
 
   try {
@@ -137,17 +198,45 @@ export const updateCommunity = async (req, response) => {
         .json({ error: 'No tienes permisos para editar esta comunidad' });
     }
 
-    await community.update({
-      name,
-      slug,
-      description,
-      image_url,
-      is_private,
-    });
+    const updates = {};
+    if (req.body.name !== undefined) {
+      const name = normalizeCommunityName(req.body.name);
+      if (!name) {
+        return response.status(400).json({ error: 'El nombre es obligatorio' });
+      }
+      if (await isDuplicateCommunityName(name, community.id)) {
+        return response
+          .status(409)
+          .json({ error: 'Ya existe una comunidad con ese nombre' });
+      }
+      updates.name = name;
+    }
+    if (slug !== undefined) updates.slug = slug;
+    if (description !== undefined) updates.description = description;
+    if (image_url !== undefined) updates.image_url = image_url;
+    if (is_private !== undefined) updates.is_private = is_private;
+    if (topics !== undefined) {
+      if (
+        !Array.isArray(topics) ||
+        topics.some((topic) => typeof topic !== 'string')
+      ) {
+        return response
+          .status(400)
+          .json({ error: 'Los temas deben ser una lista de texto' });
+      }
+      updates.topics = topics;
+    }
+
+    await community.update(updates);
 
     response.status(200).json(community);
   } catch (error) {
     console.error(error);
+    if (isUniqueConstraintError(error)) {
+      return response
+        .status(409)
+        .json({ error: 'Ya existe una comunidad con ese nombre o URL' });
+    }
     response.status(500).json({ error: 'Error al actualizar la comunidad' });
   }
 };
@@ -174,6 +263,96 @@ export const deleteCommunity = async (req, response) => {
   } catch (error) {
     console.error(error);
     response.status(500).json({ error: 'Error al eliminar la comunidad' });
+  }
+};
+
+export const transferCommunityOwnership = async (req, response) => {
+  const { id } = req.params;
+  const newOwnerId = Number(req.body.newOwnerId);
+  const userId = req.userId;
+
+  if (!Number.isInteger(newOwnerId) || newOwnerId <= 0) {
+    return response.status(400).json({ error: 'El nuevo propietario no es válido' });
+  }
+
+  try {
+    let result;
+    await sequelize.transaction(async (transaction) => {
+      const community = await Community.findByPk(id, {
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+
+      if (!community) {
+        result = {
+          status: 404,
+          body: { error: 'Comunidad no encontrada' },
+        };
+        return;
+      }
+
+      if (community.owner_id !== userId) {
+        result = {
+          status: 403,
+          body: { error: 'Solo el propietario puede transferir la comunidad' },
+        };
+        return;
+      }
+
+      if (newOwnerId === userId) {
+        result = {
+          status: 400,
+          body: { error: 'La persona seleccionada ya es propietaria' },
+        };
+        return;
+      }
+
+      const newOwnerMembership = await UserCommunity.findOne({
+        where: {
+          user_id: newOwnerId,
+          community_id: community.id,
+          status: 'active',
+        },
+        transaction,
+      });
+
+      if (!newOwnerMembership) {
+        result = {
+          status: 400,
+          body: { error: 'El nuevo propietario debe ser miembro activo' },
+        };
+        return;
+      }
+
+      const currentOwnerMembership = await UserCommunity.findOne({
+        where: { user_id: userId, community_id: community.id },
+        transaction,
+      });
+
+      await community.update({ owner_id: newOwnerId }, { transaction });
+      await newOwnerMembership.update({ role: 'admin' }, { transaction });
+      if (currentOwnerMembership) {
+        await currentOwnerMembership.update(
+          { role: 'moderator' },
+          { transaction },
+        );
+      }
+
+      result = {
+        status: 200,
+        body: {
+          message: 'Propiedad de la comunidad transferida',
+          owner_id: newOwnerId,
+        },
+      };
+    });
+
+    return response.status(result.status).json(result.body);
+  } catch (error) {
+    console.error(error);
+    return response
+      .status(500)
+      .json({ error: 'Error al transferir la propiedad de la comunidad' });
   }
 };
 

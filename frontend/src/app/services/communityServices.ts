@@ -7,6 +7,7 @@ import {
   CommunityMembershipBasic,
   CommunityMembershipResponse,
   CommunityUpdate,
+  UserCommunity,
 } from '@/app/types/communities';
 
 const apiUrl = (process.env.NEXT_PUBLIC_API_URL ?? '').replace(/\/+$/, '');
@@ -193,6 +194,54 @@ export const deleteCommunity = async (id: number) => {
     console.log(error);
     throw error;
   }
+};
+
+export const fetchCommunityMembers = async (
+  id: number,
+): Promise<UserCommunity[]> => {
+  const token = Cookies.get('authToken');
+  const res = await fetch(`${apiUrl}/communities/${id}/members`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!res.ok) {
+    throw new Error(
+      await getErrorMessage(res, 'Error al cargar los miembros'),
+    );
+  }
+
+  const data: UserCommunity[] = await res.json();
+  if (!Array.isArray(data)) {
+    throw new Error('El servidor devolvió una lista de miembros inválida');
+  }
+  return data;
+};
+
+export const transferCommunityOwnership = async (
+  id: number,
+  newOwnerId: number,
+): Promise<{ message: string; owner_id: number }> => {
+  const token = Cookies.get('authToken');
+  const res = await fetch(`${apiUrl}/communities/${id}/owner`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ newOwnerId }),
+  });
+
+  if (!res.ok) {
+    throw new Error(
+      await getErrorMessage(res, 'Error al transferir la comunidad'),
+    );
+  }
+
+  return res.json();
 };
 
 export const joinCommunity = async (id: number) => {

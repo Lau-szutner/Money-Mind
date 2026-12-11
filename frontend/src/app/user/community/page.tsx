@@ -7,10 +7,22 @@ import { getFeedPosts } from '@/app/services/postsService';
 import FeedPostCard from '@/app/user/community/components/FeedPostCard';
 import { PostType } from '@/app/types/communities';
 import { useCommunityLayout } from '@/app/user/community/CommunityLayoutContext';
+import { useAuthContext } from '@/context/AuthProvider';
+import CommunitySettings from '@/app/user/community/components/CommunitySettings';
 
 export default function Community() {
-  const { memberships, createdPost, onCreatedPostHandled } =
-    useCommunityLayout();
+  const {
+    communities,
+    memberships,
+    createdPost,
+    onCreatedPostHandled,
+    onCommunityUpdated,
+    onCommunityDeleted,
+  } = useCommunityLayout();
+  const { user } = useAuthContext();
+  const ownedCommunities = communities.filter(
+    (community) => community.owner_id === user?.id,
+  );
 
   const [loading, setLoading] = useState(true);
   const [feedError, setFeedError] = useState<string | null>(null);
@@ -77,6 +89,13 @@ export default function Community() {
 
   return (
     <main className="min-w-0 rounded-xl bg-bgComponents p-5">
+      {user && (
+        <CommunitySettings
+          communities={ownedCommunities}
+          onUpdated={onCommunityUpdated}
+          onDeleted={onCommunityDeleted}
+        />
+      )}
       {loading ? (
         <p>Cargando posteos...</p>
       ) : feedError ? (

@@ -1,13 +1,20 @@
 'use client';
 
 import { createContext, useContext } from 'react';
-import { CommunityMembershipBasic, PostType } from '@/app/types/communities';
+import {
+  CommunityBasic,
+  CommunityMembershipBasic,
+  PostType,
+} from '@/app/types/communities';
 
 interface CommunityLayoutContextValue {
+  communities: CommunityBasic[];
   memberships: CommunityMembershipBasic[];
   membershipsLoaded: boolean;
   createdPost: PostType | null;
   onCreatedPostHandled: () => void;
+  onCommunityUpdated: (community: CommunityBasic) => void;
+  onCommunityDeleted: (communityId: number) => void;
   onMembershipChange: (
     communityId: number,
     status: CommunityMembershipBasic['status'] | null,

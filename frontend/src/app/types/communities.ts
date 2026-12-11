@@ -9,6 +9,9 @@ export interface CommunityBasic {
   description?: string;
   image_url?: string | null;
   is_private?: boolean;
+  owner_id?: number;
+  createdAt?: string;
+  topics?: string[];
 }
 
 export interface Community extends CommunityBasic {
@@ -66,6 +69,7 @@ export interface CommunityCreate {
   description?: string;
   image_url?: string;
   is_private: boolean;
+  topics?: string[];
 }
 
 export interface CommunityUpdate {
@@ -74,6 +78,7 @@ export interface CommunityUpdate {
   description?: string;
   image_url?: string;
   is_private?: boolean;
+  topics?: string[];
 }
 
 export interface CommunityPostResponse {

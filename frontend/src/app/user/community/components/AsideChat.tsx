@@ -7,7 +7,7 @@ export const ChatsSection = () => {
   const [isExpanded, setIsExpanded] = useState(false);
 
   return (
-    <section className="h-fit rounded-xl bg-bgComponents p-5">
+    <section className="h-fit rounded bg-bgComponents p-5">
       <SectionHeading
         title="Conversaciones"
         expanded={isExpanded}

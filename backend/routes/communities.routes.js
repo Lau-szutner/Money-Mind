@@ -13,6 +13,7 @@ import {
   leaveCommunity,
   getCommunityMembers,
   getCommunityBySlug,
+  transferCommunityOwnership,
 } from '../controllers/communities.controller.js';
 
 const router = express.Router();
@@ -30,6 +31,8 @@ router.get('/bySlug/:slug', authenticateToken, getCommunityBySlug);
 router.put('/:id', authenticateToken, updateCommunity);
 
 router.delete('/:id', authenticateToken, deleteCommunity);
+
+router.put('/:id/owner', authenticateToken, transferCommunityOwnership);
 
 router.post('/:id/join', authenticateToken, joinCommunity);
 

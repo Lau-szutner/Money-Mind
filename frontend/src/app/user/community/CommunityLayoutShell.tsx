@@ -95,6 +95,21 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
     });
   };
 
+  const handleCommunityUpdated = (community: CommunityBasic) => {
+    setCommunities((current) =>
+      current.map((item) => (item.id === community.id ? community : item)),
+    );
+  };
+
+  const handleCommunityDeleted = (communityId: number) => {
+    setCommunities((current) =>
+      current.filter((community) => community.id !== communityId),
+    );
+    setMemberships((current) =>
+      current.filter((membership) => membership.community_id !== communityId),
+    );
+  };
+
   const handleCreateCommunity = async (data: CommunityCreate) => {
     const community = await createCommunity(data);
     setCommunities((current) =>
@@ -143,10 +158,13 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
   return (
     <CommunityLayoutProvider
       value={{
+        communities,
         memberships,
         membershipsLoaded,
         createdPost,
         onCreatedPostHandled: handleCreatedPostHandled,
+        onCommunityUpdated: handleCommunityUpdated,
+        onCommunityDeleted: handleCommunityDeleted,
         onMembershipChange: handleMembershipChange,
       }}
     >

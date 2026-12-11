@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { CommunityCreate } from '@/app/types/communities';
+import { COMMUNITY_TOPICS } from '@/app/constants/communityTopics';
 
 interface NewCommunityProps {
   onClose: () => void;
@@ -14,6 +15,7 @@ export const NewCommunity = ({ onClose, onSubmit }: NewCommunityProps) => {
     slug: '',
     description: '',
     is_private: false,
+    topics: [],
   });
   const [loading, setLoading] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -46,6 +48,15 @@ export const NewCommunity = ({ onClose, onSubmit }: NewCommunityProps) => {
     }
   };
 
+  const toggleTopic = (topic: string) => {
+    setFormData((current) => ({
+      ...current,
+      topics: current.topics?.includes(topic)
+        ? current.topics.filter((item) => item !== topic)
+        : [...(current.topics ?? []), topic],
+    }));
+  };
+
   return (
     <div className="mb-5 rounded-xl bg-bgComponents p-5">
       <h1 className="text-xl font-bold mb-5">Crear Nueva Comunidad</h1>
@@ -66,7 +77,7 @@ export const NewCommunity = ({ onClose, onSubmit }: NewCommunityProps) => {
             className="w-full p-2 rounded text-black resize-none bg-white"
           />
         </div>
-        <div>
+        {/* <div>
           <label className="block text-sm font-medium">
             URL personalizada (opcional)
           </label>
@@ -77,7 +88,7 @@ export const NewCommunity = ({ onClose, onSubmit }: NewCommunityProps) => {
             onChange={handleChange}
             className="w-full p-2 rounded text-black resize-none bg-white"
           />
-        </div>
+        </div> */}
         <div>
           <label className="block text-sm font-medium">Descripción</label>
           <textarea
@@ -87,6 +98,23 @@ export const NewCommunity = ({ onClose, onSubmit }: NewCommunityProps) => {
             className="w-full p-2 rounded text-black resize-none bg-white"
           />
         </div>
+        <fieldset>
+          <legend className="mb-2 block text-sm font-medium">
+            Temas de interés
+          </legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {COMMUNITY_TOPICS.map((topic) => (
+              <label key={topic} className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={formData.topics?.includes(topic) ?? false}
+                  onChange={() => toggleTopic(topic)}
+                />
+                {topic}
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <div>
           <label className="flex items-center">
             <input

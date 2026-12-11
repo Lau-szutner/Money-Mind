@@ -45,9 +45,11 @@ export default function ForgotPassword() {
     <main className="flex h-full w-full items-center justify-center">
       <form
         onSubmit={handleSubmit}
-        className="bg-bgComponents rounded-lg text-xl grid items-center w-11/12 p-5 gap-5 lg:w-4/12"
+        className="bg-bgComponents rounded-lg  grid items-center w-11/12 p-5 gap-5 lg:w-4/12"
       >
-        <h1 className="loginFormTitle">¿Olvidaste tu contraseña?</h1>
+        <h1 className="text-center text-heading font-bold">
+          ¿Olvidaste tu contraseña?
+        </h1>
         <p className="text-base">
           Ingresá tu correo y te enviaremos un enlace para crear una contraseña
           nueva.

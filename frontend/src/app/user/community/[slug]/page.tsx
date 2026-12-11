@@ -13,12 +13,18 @@ import { formatDate } from '@/app/utils/formatters';
 import { sortPostsByScore } from '@/app/utils/posts';
 import Post from '@/app/user/community/components/Post';
 import { useCommunityLayout } from '@/app/user/community/CommunityLayoutContext';
+import { useAuthContext } from '@/context/AuthProvider';
+import { FaBirthdayCake, FaLock, FaLockOpen } from 'react-icons/fa';
+import { IoMdPerson } from 'react-icons/io';
+import { FiMoreHorizontal } from 'react-icons/fi';
+import Link from 'next/link';
 
 export default function CommunityDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const router = useRouter();
   const { memberships, membershipsLoaded, onMembershipChange } =
     useCommunityLayout();
+  const { user } = useAuthContext();
   const [community, setCommunity] = useState<Community | null>(null);
   const [posts, setPosts] = useState<PostType[]>([]);
   const [loading, setLoading] = useState(true);
@@ -26,6 +32,7 @@ export default function CommunityDetailPage() {
   const [membershipLoading, setMembershipLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const isOwner = Boolean(community && user && community.owner_id === user.id);
   const sidebarMembership = memberships.find(
     (membership) => membership.community_id === community?.id,
   );
@@ -157,20 +164,63 @@ export default function CommunityDetailPage() {
       >
         ← Volver
       </button>
-      <div className="bg-bgComponents p-10 rounded-xl mb-5">
-        <h1 className="text-4xl font-bold">{community.name}</h1>
-        {community.description && (
-          <p className="text-xl mt-2">{community.description}</p>
-        )}
-        {community.image_url && (
+      <div className="bg-bgComponents p-10 rounded-xl mb-5 grid gap-2">
+        <div className="flex items-start justify-between gap-4">
+          <h1 className="text-3xl font-bold">{community.name}</h1>
+          {isOwner && (
+            <details className="relative shrink-0">
+              <summary
+                aria-label="Ajustes de la comunidad"
+                className="list-none cursor-pointer rounded-full p-2 text-gray-300 hover:bg-neutral-700 hover:text-white [&::-webkit-details-marker]:hidden"
+              >
+                <FiMoreHorizontal aria-hidden="true" size={22} />
+              </summary>
+              <div className="absolute right-0 z-10 mt-2 w-52 rounded-lg border border-neutral-700 bg-neutral-900 p-1 shadow-xl">
+                <Link
+                  href={`/user/community/${encodeURIComponent(slug)}/settings`}
+                  className="block rounded px-3 py-2 text-sm text-white hover:bg-neutral-700"
+                >
+                  Ajustes de la comunidad
+                </Link>
+              </div>
+            </details>
+          )}
+        </div>
+        {community.description && <p>{community.description}</p>}
+        {/* {community.image_url && (
           <img
             src={community.image_url}
             alt={community.name}
             className="mt-4 w-32 h-32"
           />
+        )} */}
+        <p className="flex items-center gap-2">
+          <IoMdPerson />
+          Miembros: {community.memberCount}{' '}
+        </p>
+
+        <p className="flex items-center gap-2">
+          {community.is_private ? (
+            <FaLock aria-hidden="true" />
+          ) : (
+            <FaLockOpen aria-hidden="true" />
+          )}
+          {community.is_private ? 'Privada' : 'Pública'}
+        </p>
+
+        <p className="mt-1 inline-flex items-center gap-2">
+          <FaBirthdayCake aria-hidden="true" />
+          Creada el {formatDate(community.createdAt)}
+        </p>
+        {community.topics && community.topics.length > 0 && (
+          <ul className="flex flex-wrap gap-2" aria-label="Temas de interés">
+            {community.topics.map((topic) => (
+              <li key={topic} className="rounded bg-neutral-700 px-3 py-1 ">
+                {topic}
+              </li>
+            ))}
+          </ul>
         )}
-        <p className="mt-2">Miembros: {community.memberCount}</p>
-        <p>Privada: {community.is_private ? 'Sí' : 'No'}</p>
         {actionError && (
           <p role="alert" className="mt-3 text-red-400">
             {actionError}
@@ -180,7 +230,7 @@ export default function CommunityDetailPage() {
           type="button"
           disabled={membershipLoading || isBanned}
           onClick={handleMembershipToggle}
-          className={`mt-4 rounded p-2 text-white disabled:cursor-not-allowed disabled:opacity-50 ${
+          className={`rounded p-2 text-white disabled:cursor-not-allowed disabled:opacity-50 ${
             isFollowing || requestPending
               ? 'bg-red-500 hover:bg-red-600'
               : 'bg-greenIn hover:bg-green-600'
@@ -205,10 +255,7 @@ export default function CommunityDetailPage() {
           <p>No hay publicaciones en esta comunidad.</p>
         ) : (
           posts.map((post) => (
-            <article
-              key={post.id}
-              className="p-5 bg-bgComponents rounded-xl"
-            >
+            <article key={post.id} className="p-5 bg-bgComponents rounded-xl">
               <Post
                 {...post}
                 onPostUpdated={(postId, title, body) =>
