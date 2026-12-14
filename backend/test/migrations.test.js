@@ -4,6 +4,7 @@ import { Sequelize } from 'sequelize';
 import initialSchema from '../migrations/20261101_initial_schema.cjs';
 import threadedComments from '../migrations/20261102_add_threaded_post_comments.cjs';
 import communityTopics from '../migrations/20261210_add_community_topics.cjs';
+import notifications from '../migrations/20261214_add_notifications.cjs';
 
 const applicationTables = [
   'users',
@@ -154,4 +155,43 @@ test('community topics migration is idempotent', async () => {
   assert.deepEqual(updatedRows, [
     ['communities', { topics: [] }, { topics: null }],
   ]);
+});
+
+test('notifications migration creates the table and user indexes', async () => {
+  const createdTables = [];
+  const addedIndexes = [];
+  const queryInterface = {
+    showAllTables: async () => [],
+    createTable: async (...args) => createdTables.push(args),
+    showIndex: async () => [],
+    addIndex: async (...args) => addedIndexes.push(args),
+  };
+
+  await notifications.up(queryInterface, Sequelize);
+
+  assert.equal(createdTables.length, 1);
+  assert.equal(createdTables[0][0], 'notifications');
+  assert.equal(createdTables[0][1].user_id.references.model, 'users');
+  assert.equal(addedIndexes.length, 2);
+});
+
+test('notifications migration does not recreate an existing schema', async () => {
+  let schemaChanges = 0;
+  const queryInterface = {
+    showAllTables: async () => ['notifications'],
+    createTable: async () => {
+      schemaChanges += 1;
+    },
+    showIndex: async () => [
+      { name: 'idx_notifications_user_read_created' },
+      { name: 'idx_notifications_user_created' },
+    ],
+    addIndex: async () => {
+      schemaChanges += 1;
+    },
+  };
+
+  await notifications.up(queryInterface, Sequelize);
+
+  assert.equal(schemaChanges, 0);
 });

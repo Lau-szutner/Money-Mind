@@ -5,6 +5,7 @@ import {
   UserCommunity,
   PostVote,
   PostComment,
+  Notification,
   sequelize,
 } from '../models/index.js';
 import { Op } from 'sequelize';
@@ -37,7 +38,10 @@ const addUserVoteState = async (posts, userId) => {
 const findAccessiblePost = async (postId, userId, transaction) => {
   const post = await Post.findByPk(postId, {
     include: [
-      { model: Community, attributes: ['id', 'is_private', 'owner_id'] },
+      {
+        model: Community,
+        attributes: ['id', 'is_private', 'owner_id', 'slug'],
+      },
     ],
     transaction,
   });
@@ -307,6 +311,22 @@ export const createPostComment = async (req, res) => {
         { transaction },
       );
       await post.increment('comment_count', { by: 1, transaction });
+      if (Number(post.fk_user_id) !== Number(req.userId)) {
+        const actor = await User.findByPk(req.userId, {
+          attributes: ['name'],
+          transaction,
+        });
+        await Notification.create(
+          {
+            user_id: post.fk_user_id,
+            actor_user_id: req.userId,
+            type: 'post_commented',
+            message: `${actor?.name ?? 'Alguien'} comentó en tu publicación "${post.title}".`,
+            link: `/user/community/${encodeURIComponent(post.Community.slug)}/post/${post.id}`,
+          },
+          { transaction },
+        );
+      }
       return createdComment;
     });
 

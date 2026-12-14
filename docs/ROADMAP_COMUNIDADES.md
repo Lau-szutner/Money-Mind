@@ -8,7 +8,8 @@
 - [x] Panel exclusivo del propietario para listar solicitudes y aceptar o rechazar.
 - [x] Al aceptar, la solicitud pasa a miembro activo; al rechazar, se elimina y la persona puede volver a solicitar acceso.
 - [ ] Probar con dos cuentas y MySQL que un miembro no pueda consultar ni resolver solicitudes de otra comunidad.
-- [ ] Mostrar al solicitante un estado claro cuando su acceso fue aprobado; definir notificación o actualización al volver a abrir la comunidad.
+- [x] Notificar al solicitante cuando el propietario aprueba o rechaza; permitir abrir la comunidad al aprobar.
+- [x] Notificar al autor cuando otra persona comenta una de sus publicaciones; no generar aviso por comentarios propios.
 
 **Criterio de aceptación:** una persona solicita acceso a una comunidad privada, el propietario resuelve la solicitud, y solo una aprobación habilita publicaciones y lectura de contenido privado.
 

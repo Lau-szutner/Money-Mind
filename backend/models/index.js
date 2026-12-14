@@ -12,6 +12,7 @@ import Category from './walletModels/Category.js';
 import UserCommunity from './communityModels/UserCommunity.js';
 import Goal from './walletModels/Goal.js';
 import GoalContribution from './walletModels/GoalContribution.js';
+import Notification from './Notification.js';
 
 /**
  * RELACIONES DE USUARIO
@@ -74,6 +75,18 @@ PostVote.belongsTo(Post, { foreignKey: 'fk_post_id' });
 // Post comments
 User.hasMany(PostComment, { foreignKey: 'fk_user_id', onDelete: 'CASCADE' });
 PostComment.belongsTo(User, { foreignKey: 'fk_user_id' });
+User.hasMany(Notification, {
+  as: 'receivedNotifications',
+  foreignKey: 'user_id',
+  onDelete: 'CASCADE',
+});
+Notification.belongsTo(User, { as: 'recipient', foreignKey: 'user_id' });
+User.hasMany(Notification, {
+  as: 'sentNotifications',
+  foreignKey: 'actor_user_id',
+  onDelete: 'SET NULL',
+});
+Notification.belongsTo(User, { as: 'actor', foreignKey: 'actor_user_id' });
 Post.hasMany(PostComment, { foreignKey: 'fk_post_id', onDelete: 'CASCADE' });
 PostComment.belongsTo(Post, { foreignKey: 'fk_post_id' });
 PostComment.hasMany(PostComment, {
@@ -125,4 +138,5 @@ export {
   UserCommunity,
   Goal,
   GoalContribution,
+  Notification,
 };

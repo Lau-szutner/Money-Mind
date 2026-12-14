@@ -5,6 +5,7 @@ import {
   sequelize,
   UserCommunity,
   User,
+  Notification,
 } from '../models/index.js';
 import { serializeCommunityMember } from '../utils/communityMembers.js';
 import { hasCommunityAccess, isCommunityOwner } from '../utils/communityAccess.js';
@@ -699,6 +700,16 @@ export const reviewCommunityJoinRequest = async (req, response) => {
           { status: 'active', joined_at: new Date() },
           { transaction },
         );
+        await Notification.create(
+          {
+            user_id: userId,
+            actor_user_id: req.userId,
+            type: 'community_request_approved',
+            message: `Tu solicitud para unirte a ${community.name} fue aprobada.`,
+            link: `/user/community/${encodeURIComponent(community.slug)}`,
+          },
+          { transaction },
+        );
         return {
           status: 200,
           body: { message: 'Solicitud aprobada', status: 'active' },
@@ -706,6 +717,15 @@ export const reviewCommunityJoinRequest = async (req, response) => {
       }
 
       await membership.destroy({ transaction });
+      await Notification.create(
+        {
+          user_id: userId,
+          actor_user_id: req.userId,
+          type: 'community_request_rejected',
+          message: `Tu solicitud para unirte a ${community.name} fue rechazada.`,
+        },
+        { transaction },
+      );
       return {
         status: 200,
         body: { message: 'Solicitud rechazada', status: 'rejected' },

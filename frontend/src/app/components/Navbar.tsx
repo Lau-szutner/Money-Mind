@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { FaBars, FaTimes, FaSearch } from 'react-icons/fa';
+import { FaBars, FaBell, FaTimes, FaSearch } from 'react-icons/fa';
 import Link from 'next/link';
 import Image from 'next/image';
 
 import { AuthStatus, useAuthContext } from '@/context/AuthProvider';
+import { fetchUnreadNotificationCount } from '@/app/services/notificationsService';
 
 interface NavLinkItem {
   href: string;
@@ -192,6 +193,28 @@ const ProfileMenu = ({ status, userName, onLogout }: ProfileMenuProps) => (
   </div>
 );
 
+const NotificationBell = ({ badge }: { badge?: string }) => (
+  <Link
+    href="/user/notifications"
+    aria-label={
+      badge === '!'
+        ? 'Notificaciones; no se pudo actualizar el contador'
+        : badge
+          ? `Notificaciones, ${badge} sin leer`
+          : 'Notificaciones'
+    }
+    title="Notificaciones"
+    className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-gray-300 transition hover:bg-neutral-800 hover:text-greenIn focus-visible:outline focus-visible:outline-2 focus-visible:outline-greenIn"
+  >
+    <FaBell aria-hidden="true" size={19} />
+    {badge && (
+      <span className="absolute -right-0.5 -top-0.5 inline-flex min-h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold leading-none text-white">
+        {badge}
+      </span>
+    )}
+  </Link>
+);
+
 // MARK: Desktop Navbar
 
 interface DesktopNavbarProps {
@@ -202,6 +225,7 @@ interface DesktopNavbarProps {
   onSearch: (event: React.FormEvent<HTMLFormElement>) => void;
   status: AuthStatus;
   userName?: string;
+  notificationBadge?: string;
   onLogout: () => void;
 }
 
@@ -213,9 +237,10 @@ const DesktopNavbar = ({
   onSearch,
   status,
   userName,
+  notificationBadge,
   onLogout,
 }: DesktopNavbarProps) => (
-  <div className="hidden lg:grid grid-cols-[1fr_1fr_33px] items-center gap-4 w-full">
+  <div className="hidden lg:grid grid-cols-[1fr_1fr_auto] items-center gap-4 w-full">
     <div className="flex items-center gap-6 lg:gap-8 justify-start">
       <Link href="/user/wallet" className="flex items-center shrink-0">
         <Image
@@ -238,7 +263,8 @@ const DesktopNavbar = ({
       />
     </div>
 
-    <div className="flex items-center justify-end gap-4">
+    <div className="flex items-center justify-end gap-2">
+      <NotificationBell badge={notificationBadge} />
       <ProfileMenu status={status} userName={userName} onLogout={onLogout} />
     </div>
   </div>
@@ -252,6 +278,7 @@ interface MobileNavbarProps {
   onSearch: (event: React.FormEvent<HTMLFormElement>) => void;
   status: AuthStatus;
   userName?: string;
+  notificationBadge?: string;
   isOpen: boolean;
   onToggle: () => void;
   onClose: () => void;
@@ -266,6 +293,7 @@ const MobileNavbar = ({
   onSearch,
   status,
   userName,
+  notificationBadge,
   isOpen,
   onToggle,
   onClose,
@@ -283,17 +311,20 @@ const MobileNavbar = ({
         />
       </Link>
 
-      <button
-        type="button"
-        className={`p-2 text-gray-300 hover:text-white cursor-pointer ${
-          isOpen ? 'hidden' : ''
-        }`}
-        onClick={onToggle}
-        aria-label={isOpen ? 'Cerrar menú' : 'Abrir menú'}
-        aria-expanded={isOpen}
-      >
-        {isOpen ? <FaTimes size={22} /> : <FaBars size={22} />}
-      </button>
+      <div className="flex items-center gap-2">
+        <NotificationBell badge={notificationBadge} />
+        <button
+          type="button"
+          className={`p-2 text-gray-300 hover:text-white cursor-pointer ${
+            isOpen ? 'hidden' : ''
+          }`}
+          onClick={onToggle}
+          aria-label={isOpen ? 'Cerrar menú' : 'Abrir menú'}
+          aria-expanded={isOpen}
+        >
+          {isOpen ? <FaTimes size={22} /> : <FaBars size={22} />}
+        </button>
+      </div>
     </div>
 
     <div
@@ -364,6 +395,42 @@ const Navbar = () => {
   const { user, status, logout, isAuthenticated } = useAuthContext();
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const [notificationCountError, setNotificationCountError] = useState(false);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setUnreadNotifications(0);
+      setNotificationCountError(false);
+      return;
+    }
+
+    let cancelled = false;
+    const updateCount = () => {
+      void fetchUnreadNotificationCount()
+        .then((count) => {
+          if (!cancelled) {
+            setUnreadNotifications(count);
+            setNotificationCountError(false);
+          }
+        })
+        .catch((error: unknown) => {
+          console.error('No se pudo actualizar el contador de notificaciones', error);
+          if (!cancelled) setNotificationCountError(true);
+        });
+    };
+
+    updateCount();
+    const intervalId = window.setInterval(updateCount, 60_000);
+    window.addEventListener('focus', updateCount);
+    window.addEventListener('notifications:updated', updateCount);
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', updateCount);
+      window.removeEventListener('notifications:updated', updateCount);
+    };
+  }, [isAuthenticated, user?.id]);
 
   const doLogout = () => {
     logout();
@@ -382,6 +449,13 @@ const Navbar = () => {
     { href: '/user/community', label: 'Comunidad' },
     { href: '/user/courses', label: 'Cursos' },
   ];
+  const notificationBadge = notificationCountError
+    ? '!'
+    : unreadNotifications > 99
+      ? '99+'
+      : unreadNotifications > 0
+        ? String(unreadNotifications)
+        : undefined;
 
   return (
     <nav className="bg-bgComponents text-white w-full border-b border-neutral-800 px-4 sm:px-6 lg:px-8 py-3">
@@ -413,6 +487,7 @@ const Navbar = () => {
             onSearch={handleSearch}
             status={status}
             userName={user?.name}
+            notificationBadge={notificationBadge}
             onLogout={doLogout}
           />
           <MobileNavbar
@@ -423,6 +498,7 @@ const Navbar = () => {
             onSearch={handleSearch}
             status={status}
             userName={user?.name}
+            notificationBadge={notificationBadge}
             isOpen={isOpen}
             onToggle={() => setIsOpen(!isOpen)}
             onClose={() => setIsOpen(false)}

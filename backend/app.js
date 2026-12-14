@@ -12,6 +12,7 @@ import categoryRoutes from './routes/categories.routes.js';
 import jwt from 'jsonwebtoken';
 import YAML from 'yamljs';
 import walletRoutes from './routes/wallet.routes.js';
+import notificationRoutes from './routes/notifications.routes.js';
 import { requireJwtSecret } from './config/jwtUtils.js';
 import sequelize from './config/database.js';
 
@@ -52,6 +53,7 @@ app.use('/courses', courseRoutes);
 app.use('/categories', categoryRoutes);
 app.use('/communities', communityRoutes);
 app.use('/wallet', walletRoutes);
+app.use('/notifications', notificationRoutes);
 
 const startServer = (port) => {
   const server = app.listen(port, () => {
