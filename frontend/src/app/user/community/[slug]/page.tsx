@@ -182,6 +182,12 @@ export default function CommunityDetailPage() {
                 >
                   Ajustes de la comunidad
                 </Link>
+                <Link
+                  href={`/user/community/${encodeURIComponent(slug)}/moderation`}
+                  className="block rounded px-3 py-2 text-sm text-white hover:bg-neutral-700"
+                >
+                  Solicitudes y moderación
+                </Link>
               </div>
             </details>
           )}
@@ -226,28 +232,30 @@ export default function CommunityDetailPage() {
             {actionError}
           </p>
         )}
-        <button
-          type="button"
-          disabled={membershipLoading || isBanned}
-          onClick={handleMembershipToggle}
-          className={`rounded p-2 text-white disabled:cursor-not-allowed disabled:opacity-50 ${
-            isFollowing || requestPending
-              ? 'bg-red-500 hover:bg-red-600'
-              : 'bg-greenIn hover:bg-green-600'
-          }`}
-        >
-          {membershipLoading
-            ? 'Procesando...'
-            : isFollowing
-              ? 'Dejar de seguir'
-              : requestPending
-                ? 'Cancelar solicitud'
-                : isBanned
-                  ? 'No puedes unirte a esta comunidad'
-                  : community.is_private
-                    ? 'Solicitar unirme'
-                    : 'Seguir comunidad'}
-        </button>
+        {!isOwner && (
+          <button
+            type="button"
+            disabled={membershipLoading || isBanned}
+            onClick={handleMembershipToggle}
+            className={`rounded p-2 text-white disabled:cursor-not-allowed disabled:opacity-50 ${
+              isFollowing || requestPending
+                ? 'bg-red-500 hover:bg-red-600'
+                : 'bg-greenIn hover:bg-green-600'
+            }`}
+          >
+            {membershipLoading
+              ? 'Procesando...'
+              : isFollowing
+                ? 'Dejar de seguir'
+                : requestPending
+                  ? 'Cancelar solicitud'
+                  : isBanned
+                    ? 'No puedes unirte a esta comunidad'
+                    : community.is_private
+                      ? 'Solicitar unirme'
+                      : 'Seguir comunidad'}
+          </button>
+        )}
       </div>
 
       <div className="space-y-4">

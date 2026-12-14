@@ -11,6 +11,7 @@ import {
 } from '@/app/services/communityServices';
 import { CommunityRow } from '@/app/user/community/components/CommunityRow';
 import { SectionHeading } from '@/app/user/community/components/SectionHeading';
+import { useAuthContext } from '@/context/AuthProvider';
 
 type MembershipStatus = CommunityMembershipBasic['status'] | undefined;
 type CommunitySectionProps = CommunitySideBarProps;
@@ -22,6 +23,7 @@ export const AsideCommunity = ({
   onMembershipChange,
 }: CommunitySectionProps) => {
   const router = useRouter();
+  const { user } = useAuthContext();
 
   const [isExpanded, setIsExpanded] = useState(true);
   const [busyCommunityId, setBusyCommunityId] = useState<number | null>(null);
@@ -35,6 +37,7 @@ export const AsideCommunity = ({
     community: CommunityBasic,
     status: MembershipStatus,
   ) => {
+    if (Number(community.owner_id) === Number(user?.id)) return;
     setBusyCommunityId(community.id);
     setError(null);
 
@@ -93,6 +96,7 @@ export const AsideCommunity = ({
                 <CommunityRow
                   key={community.id}
                   community={community}
+                  isOwner={Number(community.owner_id) === Number(user?.id)}
                   membershipStatus={membershipStatusById.get(community.id)}
                   busy={busyCommunityId === community.id}
                   disabled={!isExpanded || busyCommunityId !== null}

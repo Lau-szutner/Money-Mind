@@ -7,6 +7,7 @@ type MembershipStatus = CommunityMembershipBasic['status'] | undefined;
 
 interface CommunityRowProps {
   community: CommunityBasic;
+  isOwner: boolean;
   membershipStatus: MembershipStatus;
   busy: boolean;
   disabled: boolean;
@@ -19,17 +20,20 @@ interface CommunityRowProps {
 
 export const CommunityRow = ({
   community,
+  isOwner,
   membershipStatus,
   busy,
   disabled,
   onOpen,
   onMembershipToggle,
 }: CommunityRowProps) => {
-  const isFollowing = membershipStatus === 'active';
+  const isFollowing = isOwner || membershipStatus === 'active';
   const isPending = membershipStatus === 'pending';
   const isBanned = membershipStatus === 'banned';
 
-  const actionLabel = isFollowing
+  const actionLabel = isOwner
+    ? `Eres propietario de ${community.name}`
+    : isFollowing
     ? `Dejar de seguir ${community.name}`
     : isPending
       ? `Cancelar solicitud para ${community.name}`
@@ -39,7 +43,9 @@ export const CommunityRow = ({
           ? `Solicitar acceso a ${community.name}`
           : `Seguir ${community.name}`;
 
-  const actionText = busy
+  const actionText = isOwner
+    ? 'Propietario'
+    : busy
     ? '...'
     : isFollowing
       ? 'Siguiendo · Dejar'
@@ -63,7 +69,7 @@ export const CommunityRow = ({
       </button>
       <button
         type="button"
-        disabled={busy || disabled || isBanned}
+        disabled={busy || disabled || isBanned || isOwner}
         onClick={() => onMembershipToggle(community, membershipStatus)}
         className="shrink-0 rounded px-2 py-1 text-xs text-greenIn hover:bg-neutral-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
         aria-label={actionLabel}

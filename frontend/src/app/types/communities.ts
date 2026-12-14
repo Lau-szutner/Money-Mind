@@ -54,6 +54,8 @@ export interface UserCommunity extends CommunityMembershipBasic {
   };
 }
 
+export type CommunityJoinRequest = UserCommunity;
+
 export interface CommunityMembershipResponse {
   Community: CommunityBasic;
 }

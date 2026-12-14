@@ -7,6 +7,7 @@ import {
   User,
 } from '../models/index.js';
 import { serializeCommunityMember } from '../utils/communityMembers.js';
+import { hasCommunityAccess, isCommunityOwner } from '../utils/communityAccess.js';
 
 const normalizeCommunityName = (name) =>
   typeof name === 'string' ? name.trim() : '';
@@ -53,12 +54,29 @@ export const getCommunitiesByUser = async (req, response) => {
   const userId = req.userId;
 
   try {
-    const communities = await UserCommunity.findAll({
-      where: { user_id: userId, status: 'active' },
-      include: [Community],
-    });
+    const [memberships, ownedCommunities] = await Promise.all([
+      UserCommunity.findAll({
+        where: { user_id: userId, status: 'active' },
+        include: [Community],
+      }),
+      Community.findAll({ where: { owner_id: userId } }),
+    ]);
+    const membershipsByCommunity = new Map(
+      memberships.map((membership) => [membership.community_id, membership]),
+    );
+    for (const community of ownedCommunities) {
+      if (!membershipsByCommunity.has(community.id)) {
+        membershipsByCommunity.set(community.id, {
+          community_id: community.id,
+          user_id: userId,
+          role: 'admin',
+          status: 'active',
+          Community: community,
+        });
+      }
+    }
 
-    response.status(200).json(communities);
+    response.status(200).json([...membershipsByCommunity.values()]);
   } catch (error) {
     console.error(error);
     response.status(500).json({ error: 'Error al obtener las comunidades' });
@@ -67,12 +85,29 @@ export const getCommunitiesByUser = async (req, response) => {
 
 export const getCommunityMembershipsByUser = async (req, response) => {
   try {
-    const memberships = await UserCommunity.findAll({
-      where: { user_id: req.userId },
-      attributes: ['community_id', 'status'],
-    });
+    const [memberships, ownedCommunities] = await Promise.all([
+      UserCommunity.findAll({
+        where: { user_id: req.userId },
+        attributes: ['community_id', 'status'],
+      }),
+      Community.findAll({
+        where: { owner_id: req.userId },
+        attributes: ['id'],
+      }),
+    ]);
+    const statusByCommunity = new Map(
+      memberships.map(({ community_id, status }) => [community_id, status]),
+    );
+    for (const community of ownedCommunities) {
+      statusByCommunity.set(community.id, 'active');
+    }
 
-    response.status(200).json(memberships);
+    response.status(200).json(
+      [...statusByCommunity].map(([community_id, status]) => ({
+        community_id,
+        status,
+      })),
+    );
   } catch (error) {
     console.error(error);
     response
@@ -159,8 +194,9 @@ export const getCommunityById = async (req, response) => {
     if (community.is_private) {
       const membership = await UserCommunity.findOne({
         where: { user_id: userId, community_id: id },
+        attributes: ['status', 'role'],
       });
-      if (!membership) {
+      if (!hasCommunityAccess(community, userId, membership?.status)) {
         return response
           .status(403)
           .json({ error: 'Acceso denegado a comunidad privada' });
@@ -187,10 +223,11 @@ export const updateCommunity = async (req, response) => {
 
     // Verificar permisos: owner o admin
     const membership = await UserCommunity.findOne({
-      where: { user_id: userId, community_id: id },
+      where: { user_id: userId, community_id: id, status: 'active' },
+      attributes: ['status', 'role'],
     });
     if (
-      community.owner_id !== userId &&
+      !isCommunityOwner(community, userId) &&
       (!membership || membership.role !== 'admin')
     ) {
       return response
@@ -252,7 +289,7 @@ export const deleteCommunity = async (req, response) => {
     }
 
     // Solo owner puede eliminar
-    if (community.owner_id !== userId) {
+    if (!isCommunityOwner(community, userId)) {
       return response
         .status(403)
         .json({ error: 'Solo el propietario puede eliminar la comunidad' });
@@ -291,7 +328,7 @@ export const transferCommunityOwnership = async (req, response) => {
         return;
       }
 
-      if (community.owner_id !== userId) {
+      if (!isCommunityOwner(community, userId)) {
         result = {
           status: 403,
           body: { error: 'Solo el propietario puede transferir la comunidad' },
@@ -299,7 +336,7 @@ export const transferCommunityOwnership = async (req, response) => {
         return;
       }
 
-      if (newOwnerId === userId) {
+      if (newOwnerId === Number(userId)) {
         result = {
           status: 400,
           body: { error: 'La persona seleccionada ya es propietaria' },
@@ -333,7 +370,17 @@ export const transferCommunityOwnership = async (req, response) => {
       await newOwnerMembership.update({ role: 'admin' }, { transaction });
       if (currentOwnerMembership) {
         await currentOwnerMembership.update(
-          { role: 'moderator' },
+          { role: 'moderator', status: 'active' },
+          { transaction },
+        );
+      } else {
+        await UserCommunity.create(
+          {
+            user_id: userId,
+            community_id: community.id,
+            role: 'moderator',
+            status: 'active',
+          },
           { transaction },
         );
       }
@@ -364,6 +411,12 @@ export const joinCommunity = async (req, response) => {
     const community = await Community.findByPk(id);
     if (!community) {
       return response.status(404).json({ error: 'Comunidad no encontrada' });
+    }
+    if (isCommunityOwner(community, userId)) {
+      return response.status(200).json({
+        message: 'Eres propietario de esta comunidad',
+        status: 'active',
+      });
     }
 
     // Verificar si ya es miembro
@@ -419,6 +472,17 @@ export const leaveCommunity = async (req, response) => {
   const userId = req.userId;
 
   try {
+    const community = await Community.findByPk(id);
+    if (!community) {
+      return response.status(404).json({ error: 'Comunidad no encontrada' });
+    }
+    if (isCommunityOwner(community, userId)) {
+      return response.status(409).json({
+        error:
+          'No puedes dejar una comunidad que eres propietario. Transfiere la propiedad o elimina la comunidad.',
+      });
+    }
+
     const membership = await UserCommunity.findOne({
       where: { user_id: userId, community_id: id },
     });
@@ -453,7 +517,7 @@ export const getCommunityBySlug = async (req, response) => {
     });
 
     if (community.is_private) {
-      if (membership?.status !== 'active') {
+      if (!hasCommunityAccess(community, userId, membership?.status)) {
         return response
           .status(403)
           .json({ error: 'Acceso denegado a comunidad privada' });
@@ -463,11 +527,21 @@ export const getCommunityBySlug = async (req, response) => {
     const memberCount = await UserCommunity.count({
       where: { community_id: community.id, status: 'active' },
     });
+    const ownerHasActiveMembership = await UserCommunity.findOne({
+      where: {
+        user_id: community.owner_id,
+        community_id: community.id,
+        status: 'active',
+      },
+      attributes: ['id'],
+    });
 
     response.status(200).json({
       ...community.toJSON(),
-      memberCount,
-      membershipStatus: membership?.status ?? null,
+      memberCount: memberCount + (ownerHasActiveMembership ? 0 : 1),
+      membershipStatus: isCommunityOwner(community, userId)
+        ? 'active'
+        : (membership?.status ?? null),
     });
   } catch (error) {
     console.error(error);
@@ -485,12 +559,18 @@ export const getCommunityMembers = async (req, response) => {
       return response.status(404).json({ error: 'Comunidad no encontrada' });
     }
 
+    const membership = await UserCommunity.findOne({
+      where: {
+        user_id: userId,
+        community_id: id,
+        status: 'active',
+      },
+      attributes: ['id', 'status'],
+    });
+
     // Si es privada, verificar membresía
     if (community.is_private) {
-      const membership = await UserCommunity.findOne({
-        where: { user_id: userId, community_id: id, status: 'active' },
-      });
-      if (!membership) {
+      if (!hasCommunityAccess(community, userId, membership?.status)) {
         return response.status(403).json({ error: 'Acceso denegado' });
       }
     }
@@ -500,9 +580,143 @@ export const getCommunityMembers = async (req, response) => {
       include: [{ model: User, attributes: ['id', 'name'] }],
     });
 
-    response.status(200).json(members.map(serializeCommunityMember));
+    const serializedMembers = members.map(serializeCommunityMember);
+    if (
+      !serializedMembers.some(
+        (member) => Number(member.user_id) === Number(community.owner_id),
+      )
+    ) {
+      const owner = await User.findByPk(community.owner_id, {
+        attributes: ['id', 'name'],
+      });
+      if (owner) {
+        serializedMembers.push({
+          user_id: owner.id,
+          community_id: community.id,
+          role: 'admin',
+          status: 'active',
+          joined_at: community.createdAt,
+          User: owner,
+        });
+      }
+    }
+
+    response.status(200).json(serializedMembers);
   } catch (error) {
     console.error(error);
     response.status(500).json({ error: 'Error al obtener los miembros' });
+  }
+};
+
+export const getCommunityJoinRequests = async (req, response) => {
+  const { id } = req.params;
+
+  try {
+    const community = await Community.findByPk(id);
+    if (!community) {
+      return response.status(404).json({ error: 'Comunidad no encontrada' });
+    }
+    if (!isCommunityOwner(community, req.userId)) {
+      return response
+        .status(403)
+        .json({ error: 'Solo el propietario puede revisar solicitudes' });
+    }
+
+    const requests = await UserCommunity.findAll({
+      where: { community_id: id, status: 'pending' },
+      attributes: [
+        'id',
+        'user_id',
+        'community_id',
+        'role',
+        'status',
+        'joined_at',
+      ],
+      include: [{ model: User, attributes: ['id', 'name'] }],
+      order: [['joined_at', 'ASC']],
+    });
+
+    return response.status(200).json(requests.map(serializeCommunityMember));
+  } catch (error) {
+    console.error(error);
+    return response
+      .status(500)
+      .json({ error: 'Error al obtener las solicitudes de ingreso' });
+  }
+};
+
+export const reviewCommunityJoinRequest = async (req, response) => {
+  const communityId = Number(req.params.id);
+  const userId = Number(req.params.userId);
+  const { action } = req.body;
+
+  if (!Number.isInteger(communityId) || communityId <= 0) {
+    return response.status(400).json({ error: 'Comunidad no válida' });
+  }
+  if (!Number.isInteger(userId) || userId <= 0) {
+    return response.status(400).json({ error: 'Usuario no válido' });
+  }
+  if (action !== 'approve' && action !== 'reject') {
+    return response
+      .status(400)
+      .json({ error: 'La acción debe ser approve o reject' });
+  }
+
+  try {
+    const result = await sequelize.transaction(async (transaction) => {
+      const community = await Community.findByPk(communityId, {
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+      if (!community) {
+        return { status: 404, body: { error: 'Comunidad no encontrada' } };
+      }
+      if (!isCommunityOwner(community, req.userId)) {
+        return {
+          status: 403,
+          body: { error: 'Solo el propietario puede revisar solicitudes' },
+        };
+      }
+
+      const membership = await UserCommunity.findOne({
+        where: {
+          user_id: userId,
+          community_id: communityId,
+          status: 'pending',
+        },
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+      if (!membership) {
+        return {
+          status: 404,
+          body: { error: 'La solicitud ya no está pendiente' },
+        };
+      }
+
+      if (action === 'approve') {
+        await membership.update(
+          { status: 'active', joined_at: new Date() },
+          { transaction },
+        );
+        return {
+          status: 200,
+          body: { message: 'Solicitud aprobada', status: 'active' },
+        };
+      }
+
+      await membership.destroy({ transaction });
+      return {
+        status: 200,
+        body: { message: 'Solicitud rechazada', status: 'rejected' },
+      };
+    });
+
+    return response.status(result.status).json(result.body);
+  } catch (error) {
+    console.error(error);
+    return response
+      .status(500)
+      .json({ error: 'Error al revisar la solicitud de ingreso' });
   }
 };

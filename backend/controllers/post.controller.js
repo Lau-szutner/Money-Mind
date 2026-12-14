@@ -9,6 +9,7 @@ import {
 } from '../models/index.js';
 import { Op } from 'sequelize';
 import slugify from 'slugify'; // Opcional: npm install slugify
+import { hasCommunityAccess, isCommunityOwner } from '../utils/communityAccess.js';
 
 const addUserVoteState = async (posts, userId) => {
   const postData = posts.map((post) => post.toJSON());
@@ -35,7 +36,9 @@ const addUserVoteState = async (posts, userId) => {
 
 const findAccessiblePost = async (postId, userId, transaction) => {
   const post = await Post.findByPk(postId, {
-    include: [{ model: Community, attributes: ['id', 'is_private'] }],
+    include: [
+      { model: Community, attributes: ['id', 'is_private', 'owner_id'] },
+    ],
     transaction,
   });
 
@@ -48,11 +51,13 @@ const findAccessiblePost = async (postId, userId, transaction) => {
         community_id: post.Community.id,
         status: 'active',
       },
-      attributes: ['id'],
+      attributes: ['id', 'status'],
       transaction,
     });
 
-    if (!membership) return { post, forbidden: true };
+    if (!hasCommunityAccess(post.Community, userId, membership?.status)) {
+      return { post, forbidden: true };
+    }
   }
 
   return { post, forbidden: false };
@@ -69,7 +74,16 @@ export const getFeedPosts = async (req, res) => {
       attributes: ['community_id'],
     });
 
-    const communityIds = userCommunities.map((uc) => uc.community_id);
+    const ownedCommunities = await Community.findAll({
+      where: { owner_id: userId },
+      attributes: ['id'],
+    });
+    const communityIds = [
+      ...new Set([
+        ...userCommunities.map((uc) => uc.community_id),
+        ...ownedCommunities.map((community) => community.id),
+      ]),
+    ];
 
     const posts = await Post.findAll({
       where: { fk_community_id: { [Op.in]: communityIds } },
@@ -93,7 +107,7 @@ export const getCommunityPosts = async (req, res) => {
   try {
     const community = await Community.findOne({
       where: { slug: req.params.slug },
-      attributes: ['id', 'is_private'],
+      attributes: ['id', 'is_private', 'owner_id'],
     });
 
     if (!community) {
@@ -107,10 +121,10 @@ export const getCommunityPosts = async (req, res) => {
           community_id: community.id,
           status: 'active',
         },
-        attributes: ['id'],
+        attributes: ['id', 'status'],
       });
 
-      if (!membership) {
+      if (!hasCommunityAccess(community, req.userId, membership?.status)) {
         return res
           .status(403)
           .json({ message: 'Acceso denegado a comunidad privada' });
@@ -354,7 +368,7 @@ export const getCommunityPostById = async (req, res) => {
   try {
     const community = await Community.findOne({
       where: { slug: req.params.slug },
-      attributes: ['id', 'is_private'],
+      attributes: ['id', 'is_private', 'owner_id'],
     });
 
     if (!community) {
@@ -368,10 +382,10 @@ export const getCommunityPostById = async (req, res) => {
           community_id: community.id,
           status: 'active',
         },
-        attributes: ['id'],
+        attributes: ['id', 'status'],
       });
 
-      if (!membership) {
+      if (!hasCommunityAccess(community, req.userId, membership?.status)) {
         return res
           .status(403)
           .json({ message: 'Acceso denegado a comunidad privada' });
@@ -412,15 +426,24 @@ export const createPost = async (req, res) => {
   }
 
   try {
-    const membership = await UserCommunity.findOne({
-      where: {
-        user_id: userId,
-        community_id: fk_community_id,
-        status: 'active',
-      },
+    const community = await Community.findByPk(fk_community_id, {
+      attributes: ['id', 'owner_id'],
     });
+    if (!community) {
+      return res.status(404).json({ error: 'Comunidad no encontrada' });
+    }
 
-    if (!membership) {
+    const membership = isCommunityOwner(community, userId)
+      ? null
+      : await UserCommunity.findOne({
+          where: {
+            user_id: userId,
+            community_id: fk_community_id,
+            status: 'active',
+          },
+        });
+
+    if (!isCommunityOwner(community, userId) && !membership) {
       return res
         .status(403)
         .json({ error: 'Debes seguir la comunidad para publicar' });

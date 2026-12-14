@@ -4,6 +4,7 @@ import {
   CommunityBasic,
   CommunityCreate,
   CommunityJoinResponse,
+  CommunityJoinRequest,
   CommunityMembershipBasic,
   CommunityMembershipResponse,
   CommunityUpdate,
@@ -219,6 +220,58 @@ export const fetchCommunityMembers = async (
     throw new Error('El servidor devolvió una lista de miembros inválida');
   }
   return data;
+};
+
+export const fetchCommunityJoinRequests = async (
+  id: number,
+): Promise<CommunityJoinRequest[]> => {
+  const token = Cookies.get('authToken');
+  const res = await fetch(`${apiUrl}/communities/${id}/requests`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!res.ok) {
+    throw new Error(
+      await getErrorMessage(res, 'Error al cargar las solicitudes'),
+    );
+  }
+
+  const data: CommunityJoinRequest[] = await res.json();
+  if (!Array.isArray(data)) {
+    throw new Error('El servidor devolvió una lista de solicitudes inválida');
+  }
+  return data;
+};
+
+export const reviewCommunityJoinRequest = async (
+  communityId: number,
+  userId: number,
+  action: 'approve' | 'reject',
+): Promise<{ message: string; status: 'active' | 'rejected' }> => {
+  const token = Cookies.get('authToken');
+  const res = await fetch(
+    `${apiUrl}/communities/${communityId}/requests/${userId}`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ action }),
+    },
+  );
+
+  if (!res.ok) {
+    throw new Error(
+      await getErrorMessage(res, 'Error al revisar la solicitud'),
+    );
+  }
+
+  return res.json();
 };
 
 export const transferCommunityOwnership = async (
