@@ -8,6 +8,12 @@ module.exports = {
         allowNull: true,
       });
     }
+
+    await queryInterface.bulkUpdate(
+      'communities',
+      { topics: [] },
+      { topics: null },
+    );
   },
 
   async down(queryInterface) {

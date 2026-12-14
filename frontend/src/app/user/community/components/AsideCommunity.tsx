@@ -58,7 +58,7 @@ export const AsideCommunity = ({
   };
 
   return (
-    <section className="h-fit rounded-xl bg-bgComponents p-5">
+    <section className="h-fit rounded-md bg-bgComponents p-3">
       <SectionHeading
         title="Comunidades"
         expanded={isExpanded}

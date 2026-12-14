@@ -3,19 +3,19 @@ import { AsideCommunity } from '@/app/user/community/components/AsideCommunity';
 import { CommunitySideBarProps } from '@/app/types/communities';
 
 const CommunitySideBar = (props: CommunitySideBarProps) => (
-  <aside className="flex flex-col gap-5">
+  <aside className="flex flex-col gap-2">
     <button
       type="button"
       onClick={props.onCreatePost}
-      className="w-full rounded-md bg-bgComponents px-5 py-3 text-left font-semibold transition hover:bg-green-600 focus:ring-2 focus:ring-greenIn cursor-pointer"
+      className="w-full rounded-md bg-bgComponents p-3 text-left font-semibold transition hover:bg-green-600 focus:ring-2 focus:ring-greenIn cursor-pointer"
     >
-      + Nueva publicación
+      Nueva publicación
     </button>
     <AsideCommunity {...props} />
     <button
       type="button"
       onClick={props.onCreateCommunity}
-      className="w-full rounded-md bg-bgComponents px-5 py-3 text-left font-semibold transition hover:bg-green-600 focus:ring-2 focus:ring-greenIn cursor-pointer"
+      className="w-full rounded-md bg-bgComponents p-3 text-left font-semibold transition hover:bg-green-600 focus:ring-2 focus:ring-greenIn cursor-pointer"
     >
       Crear comunidad
     </button>

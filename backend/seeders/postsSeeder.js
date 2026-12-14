@@ -1,32 +1,22 @@
 import { Post, User, Community } from '../models/index.js';
+import slugify from 'slugify';
 
-async function seedPosts() {
-  try {
-    const rootUser = await User.findOne({ where: { email: 'root@gmail.com' } });
-    const lautaroUser = await User.findOne({
-      where: { email: 'lautaroszutner@gmail.com' },
-    });
+export async function seedPosts() {
+  const rootUser = await User.findOne({ where: { email: 'root@gmail.com' } });
+  const lautaroUser = await User.findOne({
+    where: { email: 'lautaroszutner@gmail.com' },
+  });
 
-    const cInversiones = await Community.findOne({
-      where: { slug: 'inversiones-bolsa' },
-    });
-    const cAhorro = await Community.findOne({
-      where: { slug: 'ahorro-inteligente' },
-    });
+  const cInversiones = await Community.findOne({
+    where: { slug: 'inversiones-bolsa' },
+  });
+  const cAhorro = await Community.findOne({
+    where: { slug: 'ahorro-inteligente' },
+  });
 
-    if (!rootUser || !lautaroUser || !cInversiones || !cAhorro) {
-      console.error('❌ Faltan datos necesarios para los posts.');
-      return;
-    }
-
-    const generateSlug = (text) =>
-      text
-        .toLowerCase()
-        .trim()
-        .replace(/\s+/g, '-')
-        .replace(/[^\w-]+/g, '') +
-      '-' +
-      Math.floor(Math.random() * 1000);
+  if (!rootUser || !lautaroUser || !cInversiones || !cAhorro) {
+    throw new Error('Faltan datos necesarios para crear las publicaciones.');
+  }
 
     const posts = [
       {
@@ -83,17 +73,20 @@ Si veo algo que "quiero", espero 3 días. El 80% de las veces, el deseo desapare
       },
     ];
 
-    const postsWithSlugs = posts.map((p) => ({
-      ...p,
-      slug: generateSlug(p.title),
-      post_type: 'text',
-    }));
-
-    await Post.bulkCreate(postsWithSlugs, { validate: true });
-    console.log('✔ Posts profesionales insertados correctamente.');
-  } catch (error) {
-    console.error('❌ Error al insertar posts:', error);
+  for (const post of posts) {
+    await Post.findOrCreate({
+      where: {
+        title: post.title,
+        fk_user_id: post.fk_user_id,
+        fk_community_id: post.fk_community_id,
+      },
+      defaults: {
+        ...post,
+        slug: slugify(post.title, { lower: true, strict: true }),
+        post_type: 'text',
+      },
+    });
   }
-}
 
-seedPosts();
+  console.log('✔ Publicaciones insertadas o ya existentes.');
+}

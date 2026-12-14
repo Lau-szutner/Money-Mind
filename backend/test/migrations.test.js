@@ -119,9 +119,11 @@ test('threaded comments migration is idempotent when its schema already exists',
 
 test('community topics migration adds the topics array column', async () => {
   const addedColumns = [];
+  const updatedRows = [];
   const queryInterface = {
     describeTable: async () => ({}),
     addColumn: async (...args) => addedColumns.push(args),
+    bulkUpdate: async (...args) => updatedRows.push(args),
   };
 
   await communityTopics.up(queryInterface, Sequelize);
@@ -130,18 +132,26 @@ test('community topics migration adds the topics array column', async () => {
   assert.equal(addedColumns[0][0], 'communities');
   assert.equal(addedColumns[0][1], 'topics');
   assert.equal(addedColumns[0][2].type, Sequelize.JSON);
+  assert.deepEqual(updatedRows, [
+    ['communities', { topics: [] }, { topics: null }],
+  ]);
 });
 
 test('community topics migration is idempotent', async () => {
   let addedColumns = 0;
+  const updatedRows = [];
   const queryInterface = {
     describeTable: async () => ({ topics: {} }),
     addColumn: async () => {
       addedColumns += 1;
     },
+    bulkUpdate: async (...args) => updatedRows.push(args),
   };
 
   await communityTopics.up(queryInterface, Sequelize);
 
   assert.equal(addedColumns, 0);
+  assert.deepEqual(updatedRows, [
+    ['communities', { topics: [] }, { topics: null }],
+  ]);
 });

@@ -1,20 +1,18 @@
 import { Transaction, User } from '../models/index.js';
 
-async function monthRealisticTransactionsSeeder() {
-  try {
-    const rootUser = await User.findOne({ where: { email: 'root@gmail.com' } });
-    const lautaroUser = await User.findOne({
-      where: { email: 'lautaroszutner@gmail.com' },
-    });
+export async function seedRealisticTransactions() {
+  const rootUser = await User.findOne({ where: { email: 'root@gmail.com' } });
+  const lautaroUser = await User.findOne({
+    where: { email: 'lautaroszutner@gmail.com' },
+  });
 
-    if (!rootUser && !lautaroUser) {
-      console.error(
-        '❌ No se encontró ningún usuario para sembrar transacciones realistas.',
-      );
-      return;
-    }
+  if (!rootUser || !lautaroUser) {
+    throw new Error(
+      'No se encontraron los usuarios para las transacciones realistas.',
+    );
+  }
 
-    const userIds = [rootUser?.id, lautaroUser?.id].filter(Boolean);
+  const userIds = [rootUser.id, lautaroUser.id];
 
     const formatDate = (year, month, day, hour = 12) => {
       const date = new Date(year, month - 1, day, hour, 0, 0);
@@ -143,28 +141,33 @@ async function monthRealisticTransactionsSeeder() {
       return items;
     };
 
-    const seedData = [];
+  const seedData = [];
 
-    userIds.forEach((userId, index) => {
-      const userTransactions = buildRealisticTransactionsForUser(userId, index);
-      seedData.push(...userTransactions);
-    });
+  userIds.forEach((userId, index) => {
+    const userTransactions = buildRealisticTransactionsForUser(userId, index);
+    seedData.push(...userTransactions);
+  });
 
-    if (!seedData.length) {
-      console.log('⚠ No se generaron transacciones simuladas.');
-      return;
-    }
-
-    const created = await Transaction.bulkCreate(seedData, { validate: true });
-
-    console.log(
-      `✔ ${created.length} transacciones realistas insertadas correctamente.`,
-    );
-  } catch (error) {
-    console.error('❌ Error insertando transacciones realistas:', error);
+  if (!seedData.length) {
+    throw new Error('No se generaron transacciones simuladas.');
   }
+
+  let inserted = 0;
+  for (const transaction of seedData) {
+    const [, created] = await Transaction.findOrCreate({
+      where: {
+        title: transaction.title,
+        description: transaction.description,
+        date: transaction.date,
+        amount: transaction.amount,
+        fk_user_id: transaction.fk_user_id,
+      },
+      defaults: transaction,
+    });
+    if (created) inserted += 1;
+  }
+
+  console.log(
+    `✔ ${inserted} transacciones realistas nuevas; el resto ya existía.`,
+  );
 }
-
-export default monthRealisticTransactionsSeeder;
-
-monthRealisticTransactionsSeeder();

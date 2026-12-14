@@ -13,7 +13,7 @@ export const SectionHeading = ({
   onToggle,
 }: SectionHeadingProps) => (
   <div className="flex items-center justify-between">
-    <p className="font-bold text-heading-sm">{title}</p>
+    <p className="font-bold">{title}</p>
     <button
       type="button"
       onClick={onToggle}
