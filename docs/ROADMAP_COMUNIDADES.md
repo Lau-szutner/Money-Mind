@@ -7,7 +7,7 @@
 - [x] El propietario no puede abandonar su comunidad y conserva acceso aunque falte su fila de membresía.
 - [x] Panel exclusivo del propietario para listar solicitudes y aceptar o rechazar.
 - [x] Al aceptar, la solicitud pasa a miembro activo; al rechazar, se elimina y la persona puede volver a solicitar acceso.
-- [ ] Probar con dos cuentas y MySQL que un miembro no pueda consultar ni resolver solicitudes de otra comunidad.
+- [x] Probar con dos cuentas y MySQL que un miembro no pueda consultar ni resolver solicitudes de otra comunidad.
 - [x] Notificar al solicitante cuando el propietario aprueba o rechaza; permitir abrir la comunidad al aprobar.
 - [x] Notificar al autor cuando otra persona comenta una de sus publicaciones; no generar aviso por comentarios propios.
 
@@ -15,11 +15,12 @@
 
 ## Sprint 2 — Moderación y permisos (15–16 de diciembre)
 
-- [ ] Definir permisos por rol (`owner`, `admin`, `moderator`, `member`) y exigir membresía activa en cada operación privilegiada.
-- [ ] Permitir que el propietario administre administradores y moderadores.
-- [ ] Implementar expulsar, suspender y restaurar miembros; evitar que el propietario se suspenda o expulse a sí mismo.
-- [ ] Permitir a moderadores revisar publicaciones y comentarios, con historial básico de acciones.
-- [ ] Añadir reportes de contenido y una cola de revisión para spam, estafas o consejos financieros engañosos.
+- [x] Definir permisos por rol (`owner`, `admin`, `moderator`, `member`) y exigir membresía activa en cada operación privilegiada.
+- [x] Permitir que el propietario administre administradores y moderadores.
+- [x] Implementar expulsar, suspender y restaurar miembros; evitar que el propietario se suspenda o expulse a sí mismo.
+- [x] Permitir a moderadores revisar publicaciones y comentarios, con historial básico de acciones.
+- [x] Añadir reportes de contenido y una cola de revisión para spam, estafas o consejos financieros engañosos.
+- [x] Aplicar la migración y validar estos flujos con varias cuentas en MySQL.
 
 **Criterio de aceptación:** ninguna operación de moderación depende solo de controles visuales; la API verifica rol, estado activo y comunidad en cada solicitud.
 

@@ -5,6 +5,7 @@ import initialSchema from '../migrations/20261101_initial_schema.cjs';
 import threadedComments from '../migrations/20261102_add_threaded_post_comments.cjs';
 import communityTopics from '../migrations/20261210_add_community_topics.cjs';
 import notifications from '../migrations/20261214_add_notifications.cjs';
+import communityModeration from '../migrations/20261215_add_community_moderation.cjs';
 
 const applicationTables = [
   'users',
@@ -192,6 +193,54 @@ test('notifications migration does not recreate an existing schema', async () =>
   };
 
   await notifications.up(queryInterface, Sequelize);
+
+  assert.equal(schemaChanges, 0);
+});
+
+test('community moderation migration creates reports, history, and indexes', async () => {
+  const createdTables = [];
+  const addedIndexes = [];
+  const queryInterface = {
+    showAllTables: async () => [],
+    createTable: async (...args) => createdTables.push(args),
+    showIndex: async () => [],
+    addIndex: async (...args) => addedIndexes.push(args),
+  };
+
+  await communityModeration.up(queryInterface, Sequelize);
+
+  assert.deepEqual(
+    createdTables.map(([name]) => name),
+    ['community_reports', 'community_moderation_actions'],
+  );
+  assert.equal(addedIndexes.length, 3);
+  assert.equal(
+    createdTables[0][1].reporter_user_id.references.model,
+    'users',
+  );
+});
+
+test('community moderation migration does not duplicate its schema', async () => {
+  let schemaChanges = 0;
+  const queryInterface = {
+    showAllTables: async () => [
+      'community_reports',
+      'community_moderation_actions',
+    ],
+    createTable: async () => {
+      schemaChanges += 1;
+    },
+    showIndex: async () => [
+      { name: 'idx_community_reports_status' },
+      { name: 'uq_community_reports_reporter_target' },
+      { name: 'idx_community_moderation_actions_created' },
+    ],
+    addIndex: async () => {
+      schemaChanges += 1;
+    },
+  };
+
+  await communityModeration.up(queryInterface, Sequelize);
 
   assert.equal(schemaChanges, 0);
 });

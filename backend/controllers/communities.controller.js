@@ -514,7 +514,7 @@ export const getCommunityBySlug = async (req, response) => {
 
     const membership = await UserCommunity.findOne({
       where: { user_id: userId, community_id: community.id },
-      attributes: ['status'],
+      attributes: ['status', 'role'],
     });
 
     if (community.is_private) {
@@ -543,6 +543,11 @@ export const getCommunityBySlug = async (req, response) => {
       membershipStatus: isCommunityOwner(community, userId)
         ? 'active'
         : (membership?.status ?? null),
+      membershipRole: isCommunityOwner(community, userId)
+        ? 'owner'
+        : membership?.status === 'active'
+          ? membership.role
+          : null,
     });
   } catch (error) {
     console.error(error);

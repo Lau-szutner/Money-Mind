@@ -13,6 +13,8 @@ import UserCommunity from './communityModels/UserCommunity.js';
 import Goal from './walletModels/Goal.js';
 import GoalContribution from './walletModels/GoalContribution.js';
 import Notification from './Notification.js';
+import CommunityReport from './communityModels/CommunityReport.js';
+import CommunityModerationAction from './communityModels/CommunityModerationAction.js';
 
 /**
  * RELACIONES DE USUARIO
@@ -87,6 +89,31 @@ User.hasMany(Notification, {
   onDelete: 'SET NULL',
 });
 Notification.belongsTo(User, { as: 'actor', foreignKey: 'actor_user_id' });
+Community.hasMany(CommunityReport, { foreignKey: 'community_id' });
+CommunityReport.belongsTo(Community, { foreignKey: 'community_id' });
+User.hasMany(CommunityReport, {
+  as: 'communityReports',
+  foreignKey: 'reporter_user_id',
+});
+CommunityReport.belongsTo(User, { as: 'reporter', foreignKey: 'reporter_user_id' });
+Community.hasMany(CommunityModerationAction, { foreignKey: 'community_id' });
+CommunityModerationAction.belongsTo(Community, { foreignKey: 'community_id' });
+User.hasMany(CommunityModerationAction, {
+  as: 'performedCommunityActions',
+  foreignKey: 'actor_user_id',
+});
+CommunityModerationAction.belongsTo(User, {
+  as: 'actor',
+  foreignKey: 'actor_user_id',
+});
+User.hasMany(CommunityModerationAction, {
+  as: 'targetedCommunityActions',
+  foreignKey: 'subject_user_id',
+});
+CommunityModerationAction.belongsTo(User, {
+  as: 'subject',
+  foreignKey: 'subject_user_id',
+});
 Post.hasMany(PostComment, { foreignKey: 'fk_post_id', onDelete: 'CASCADE' });
 PostComment.belongsTo(Post, { foreignKey: 'fk_post_id' });
 PostComment.hasMany(PostComment, {
@@ -139,4 +166,6 @@ export {
   Goal,
   GoalContribution,
   Notification,
+  CommunityReport,
+  CommunityModerationAction,
 };

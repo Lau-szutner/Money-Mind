@@ -35,7 +35,12 @@ const addUserVoteState = async (posts, userId) => {
   }));
 };
 
-const findAccessiblePost = async (postId, userId, transaction) => {
+const findAccessiblePost = async (
+  postId,
+  userId,
+  transaction,
+  requireActiveMembership = false,
+) => {
   const post = await Post.findByPk(postId, {
     include: [
       {
@@ -48,7 +53,7 @@ const findAccessiblePost = async (postId, userId, transaction) => {
 
   if (!post) return { post: null, forbidden: false };
 
-  if (post.Community.is_private) {
+  if (post.Community.is_private || requireActiveMembership) {
     const membership = await UserCommunity.findOne({
       where: {
         user_id: userId,
@@ -59,7 +64,10 @@ const findAccessiblePost = async (postId, userId, transaction) => {
       transaction,
     });
 
-    if (!hasCommunityAccess(post.Community, userId, membership?.status)) {
+    if (
+      (post.Community.is_private || requireActiveMembership) &&
+      !hasCommunityAccess(post.Community, userId, membership?.status)
+    ) {
       return { post, forbidden: true };
     }
   }
@@ -168,6 +176,7 @@ export const togglePostUpvote = async (req, res) => {
         postId,
         userId,
         transaction,
+        true,
       );
 
       if (!post) return { notFound: true };
@@ -286,6 +295,7 @@ export const createPostComment = async (req, res) => {
         postId,
         req.userId,
         transaction,
+        true,
       );
       if (!post) return { notFound: true };
       if (forbidden) return { forbidden: true };

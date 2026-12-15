@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { PostCommentType } from '@/app/types/communities';
 import { formatDate } from '@/app/utils/formatters';
 import { CommentComposer } from '@/app/user/community/components/CommentComposer';
+import { ReportContentButton } from '@/app/user/community/components/ReportContentButton';
 
 export interface ThreadedComment extends PostCommentType {
   replies: ThreadedComment[];
@@ -40,14 +41,21 @@ export const CommentThread = ({
         <p className="whitespace-pre-wrap wrap-break-words text-sm">
           {comment.body}
         </p>
-        <button
-          type="button"
-          onClick={() => setReplying((current) => !current)}
-          aria-expanded={replying}
-          className="mt-2 text-xs font-semibold text-greenIn hover:underline"
-        >
-          {replying ? 'Cancelar respuesta' : 'Responder'}
-        </button>
+        <div className="mt-2 flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setReplying((current) => !current)}
+            aria-expanded={replying}
+            className="text-xs font-semibold text-greenIn hover:underline"
+          >
+            {replying ? 'Cancelar respuesta' : 'Responder'}
+          </button>
+          <ReportContentButton
+            targetType="comment"
+            targetId={comment.id}
+            authorId={comment.User.id}
+          />
+        </div>
         {replying && (
           <div className="mt-3">
             <CommentComposer

@@ -12,6 +12,10 @@ import {
   updatePost,
   deletePost,
 } from '../controllers/post.controller.js';
+import {
+  createCommentReport,
+  createPostReport,
+} from '../controllers/communityModeration.controller.js';
 
 const router = express.Router();
 
@@ -31,7 +35,9 @@ router.get(
 );
 
 router.get('/community/:slug', authenticateToken, getCommunityPosts);
+router.post('/comments/:id/report', authenticateToken, createCommentReport);
 router.post('/:id/upvote', authenticateToken, togglePostUpvote);
+router.post('/:id/report', authenticateToken, createPostReport);
 router.get('/:id/comments', authenticateToken, getPostComments);
 router.post('/:id/comments', authenticateToken, createPostComment);
 

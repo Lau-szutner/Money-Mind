@@ -12,6 +12,7 @@ import { usePostComments } from '@/app/user/community/hooks/usePostComments';
 import { usePostVote } from '@/app/user/community/hooks/usePostVote';
 import { useAuthContext } from '@/context/AuthProvider';
 import { deletePost, updatePost } from '@/app/services/postsService';
+import { ReportContentButton } from '@/app/user/community/components/ReportContentButton';
 
 interface PostProps extends PostType {
   onVoteChange?: (
@@ -274,15 +275,24 @@ const Post = ({
         </p>
       )}
 
-      <PostActions
-        score={score}
-        currentVote={currentVote}
-        voteLoading={voteLoading}
-        commentsCount={commentsCount}
-        commentsOpen={commentsOpen}
-        onUpvote={handleUpvote}
-        onToggleComments={toggleComments}
-      />
+      <div className="flex flex-wrap items-center gap-3">
+        <PostActions
+          score={score}
+          currentVote={currentVote}
+          voteLoading={voteLoading}
+          commentsCount={commentsCount}
+          commentsOpen={commentsOpen}
+          onUpvote={handleUpvote}
+          onToggleComments={toggleComments}
+        />
+        {!isAuthor && (
+          <ReportContentButton
+            targetType="post"
+            targetId={id}
+            authorId={authorId}
+          />
+        )}
+      </div>
 
       {voteError && (
         <p role="alert" className="mt-3 text-sm text-red-400">

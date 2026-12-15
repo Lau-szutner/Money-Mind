@@ -33,6 +33,10 @@ export default function CommunityDetailPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const isOwner = Boolean(community && user && community.owner_id === user.id);
+  const canModerate =
+    isOwner ||
+    community?.membershipRole === 'admin' ||
+    community?.membershipRole === 'moderator';
   const sidebarMembership = memberships.find(
     (membership) => membership.community_id === community?.id,
   );
@@ -167,7 +171,7 @@ export default function CommunityDetailPage() {
       <div className="bg-bgComponents p-10 rounded-xl mb-5 grid gap-2">
         <div className="flex items-start justify-between gap-4">
           <h1 className="text-3xl font-bold">{community.name}</h1>
-          {isOwner && (
+          {canModerate && (
             <details className="relative shrink-0">
               <summary
                 aria-label="Ajustes de la comunidad"
@@ -176,12 +180,14 @@ export default function CommunityDetailPage() {
                 <FiMoreHorizontal aria-hidden="true" size={22} />
               </summary>
               <div className="absolute right-0 z-10 mt-2 w-52 rounded-lg border border-neutral-700 bg-neutral-900 p-1 shadow-xl">
-                <Link
-                  href={`/user/community/${encodeURIComponent(slug)}/settings`}
-                  className="block rounded px-3 py-2 text-sm text-white hover:bg-neutral-700"
-                >
-                  Ajustes de la comunidad
-                </Link>
+                {isOwner && (
+                  <Link
+                    href={`/user/community/${encodeURIComponent(slug)}/settings`}
+                    className="block rounded px-3 py-2 text-sm text-white hover:bg-neutral-700"
+                  >
+                    Ajustes de la comunidad
+                  </Link>
+                )}
                 <Link
                   href={`/user/community/${encodeURIComponent(slug)}/moderation`}
                   className="block rounded px-3 py-2 text-sm text-white hover:bg-neutral-700"

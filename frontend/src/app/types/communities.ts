@@ -21,6 +21,7 @@ export interface Community extends CommunityBasic {
   updatedAt: string;
   memberCount: number;
   membershipStatus: CommunityMembershipStatus | null;
+  membershipRole: 'owner' | CommunityRole | null;
 }
 
 export interface CommunityMembershipBasic {
