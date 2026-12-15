@@ -18,6 +18,7 @@ interface CommunityLayoutContextValue {
   onMembershipChange: (
     communityId: number,
     status: CommunityMembershipBasic['status'] | null,
+    community?: CommunityBasic,
   ) => void;
 }
 

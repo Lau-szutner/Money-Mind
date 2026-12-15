@@ -2,6 +2,7 @@ import Cookies from 'js-cookie';
 import {
   Community,
   CommunityBasic,
+  CommunityDiscoveryResponse,
   CommunityCreate,
   CommunityJoinResponse,
   CommunityJoinRequest,
@@ -25,23 +26,36 @@ const getErrorMessage = async (
   return `${fallback} (HTTP ${response.status})`;
 };
 
-export const fetchAllCommunities = async (): Promise<CommunityBasic[]> => {
-  const res = await fetch(`${apiUrl}/communities`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
+export const discoverCommunities = async (filters: {
+  search?: string;
+  topic?: string;
+  sort?: 'members' | 'posts' | 'active' | 'recent';
+  limit?: number;
+  offset?: number;
+}): Promise<CommunityDiscoveryResponse> => {
+  const token = Cookies.get('authToken');
+  const params = new URLSearchParams();
+  if (filters.search) params.set('search', filters.search);
+  if (filters.topic) params.set('topic', filters.topic);
+  params.set('sort', filters.sort ?? 'members');
+  params.set('limit', String(filters.limit ?? 12));
+  params.set('offset', String(filters.offset ?? 0));
+
+  const response = await fetch(
+    `${apiUrl}/communities/discover?${params.toString()}`,
+    {
+      headers: { Authorization: `Bearer ${token}` },
     },
-  });
-
-  if (!res.ok) {
-    throw new Error('Error al cargar las comunidades');
+  );
+  if (!response.ok) {
+    throw new Error(
+      await getErrorMessage(response, 'No se pudieron explorar comunidades'),
+    );
   }
-
-  const data: CommunityBasic[] = await res.json();
-  if (!Array.isArray(data)) {
-    throw new Error('El servidor devolvió una lista de comunidades inválida');
+  const data: CommunityDiscoveryResponse = await response.json();
+  if (!Array.isArray(data.communities) || !Array.isArray(data.topics)) {
+    throw new Error('El servidor devolvió datos de descubrimiento inválidos');
   }
-
   return data;
 };
 
@@ -110,31 +124,6 @@ export const createCommunity = async (
 
     if (!res.ok) {
       throw new Error(data.error || 'Error al crear comunidad');
-    }
-
-    return data;
-  } catch (error) {
-    console.log(error);
-    throw error;
-  }
-};
-
-export const getCommunityById = async (id: number) => {
-  try {
-    const token = Cookies.get('authToken');
-
-    const res = await fetch(`${apiUrl}/communities/${id}`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      throw new Error(data.error || 'Error al obtener comunidad');
     }
 
     return data;

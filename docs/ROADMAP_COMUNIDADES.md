@@ -34,14 +34,16 @@
 
 **Criterio de aceptación:** los miembros pueden publicar, votar y conversar; el contenido persiste al recargar y los errores no se presentan como feeds vacíos.
 
-## Sprint 4 — Privacidad, pruebas y salida (19–20 de diciembre)
+## Sprint 4 — Descubrimiento, privacidad y salida (19–20 de diciembre)
 
-- [ ] Definir si las comunidades privadas aparecen en el directorio; devolver solo los metadatos que se decida hacer públicos.
-- [ ] Corregir el contrato de `GET /communities/:id` (el controlador existe, pero la ruta no está registrada) o retirar el servicio sin uso.
-- [ ] Hacer pruebas de integración con MySQL para crear comunidad, solicitar/aceptar/rechazar, salir, volver a solicitar y transferir propiedad.
-- [ ] Probar autorización de propietario, moderador, miembro activo, solicitud pendiente, usuario expulsado y usuario ajeno.
-- [ ] Verificar responsive, teclado, confirmaciones para acciones destructivas y errores de red.
-- [ ] Retirar o marcar claramente elementos aún simulados, incluido el panel de conversaciones estático.
+- [x] Mostrar en el aside únicamente las comunidades con membresía activa; agregar un acceso separado al directorio.
+- [x] Crear un directorio con búsqueda, filtro por tópicos, conteo de miembros/publicaciones y orden por popularidad, actividad o fecha.
+- [x] Mantener las comunidades privadas fuera del directorio y permitir solicitudes mediante enlace directo con una vista previa mínima, sin contenido ni metadatos adicionales.
+- [x] Limitar `GET /communities` a metadatos públicos y retirar el servicio/controlador `GET /communities/:id` sin uso, que exponía asociaciones de usuarios.
+- [x] Hacer pruebas de integración con MySQL para crear comunidad, solicitar/aceptar/rechazar, salir, volver a solicitar y transferir propiedad.
+- [x] Probar autorización de propietario, moderador, miembro activo, solicitud pendiente, usuario expulsado y usuario ajeno.
+- [x] Verificar responsive, teclado, confirmaciones para acciones destructivas y errores de red.
+- [x] Marcar como demostración el panel de conversaciones estático, hasta que exista chat real.
 
 **Criterio de aceptación:** el recorrido privado y público funciona de punta a punta con varias cuentas; las pruebas cubren permisos y los datos privados no se filtran desde endpoints públicos.
 

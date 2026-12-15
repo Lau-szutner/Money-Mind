@@ -3,10 +3,10 @@ import express from 'express';
 import { authenticateToken } from '../middlewares/authenticateToken.js';
 import {
   getAllCommunities,
+  discoverCommunities,
   getCommunitiesByUser,
   getCommunityMembershipsByUser,
   createCommunity,
-  getCommunityById,
   updateCommunity,
   deleteCommunity,
   joinCommunity,
@@ -28,8 +28,9 @@ import {
 
 const router = express.Router();
 
-// Ruta pública: obtener todos los posts
+// Directorio público: solo devuelve metadatos de comunidades públicas.
 router.get('/', getAllCommunities);
+router.get('/discover', authenticateToken, discoverCommunities);
 
 router.get('/byUser', authenticateToken, getCommunitiesByUser);
 router.get('/memberships/me', authenticateToken, getCommunityMembershipsByUser);

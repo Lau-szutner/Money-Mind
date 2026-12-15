@@ -15,13 +15,29 @@ export interface CommunityBasic {
 }
 
 export interface Community extends CommunityBasic {
-  owner_id: number;
+  owner_id?: number;
   is_private: boolean;
-  createdAt: string;
-  updatedAt: string;
-  memberCount: number;
+  createdAt?: string;
+  updatedAt?: string;
+  memberCount?: number;
   membershipStatus: CommunityMembershipStatus | null;
   membershipRole: 'owner' | CommunityRole | null;
+}
+
+export interface DiscoverableCommunity extends CommunityBasic {
+  is_private: false;
+  topics: string[];
+  memberCount: number;
+  postCount: number;
+  lastPostAt: string | null;
+  membershipStatus: CommunityMembershipStatus | null;
+}
+
+export interface CommunityDiscoveryResponse {
+  communities: DiscoverableCommunity[];
+  topics: string[];
+  hasMore: boolean;
+  nextOffset: number;
 }
 
 export interface CommunityMembershipBasic {
@@ -31,14 +47,9 @@ export interface CommunityMembershipBasic {
 
 export interface CommunitySideBarProps {
   communities: CommunityBasic[];
-  memberships: CommunityMembershipBasic[];
   loading: boolean;
   onCreatePost: () => void;
   onCreateCommunity: () => void;
-  onMembershipChange: (
-    communityId: number,
-    status: CommunityMembershipStatus | null,
-  ) => void;
 }
 
 export interface UserCommunity extends CommunityMembershipBasic {

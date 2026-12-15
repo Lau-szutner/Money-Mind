@@ -10,7 +10,7 @@ import {
 } from '@/app/types/communities';
 import {
   createCommunity,
-  fetchAllCommunities,
+  fetchCommunities,
   fetchCommunityMemberships,
 } from '@/app/services/communityServices';
 import { createPost } from '@/app/services/postsService';
@@ -52,12 +52,12 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
 
     const loadSidebar = async () => {
       try {
-        const [allCommunities, userMemberships] = await Promise.all([
-          fetchAllCommunities(),
+        const [followedCommunities, userMemberships] = await Promise.all([
+          fetchCommunities(),
           fetchCommunityMemberships(),
         ]);
         if (!cancelled) {
-          setCommunities(allCommunities);
+          setCommunities(followedCommunities);
           setMemberships(userMemberships);
           setMembershipsLoaded(true);
         }
@@ -83,6 +83,7 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
   const handleMembershipChange = (
     communityId: number,
     status: CommunityMembershipBasic['status'] | null,
+    community?: CommunityBasic,
   ) => {
     setMembershipsLoaded(true);
     setMemberships((current) => {
@@ -92,6 +93,23 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
       return status
         ? [...remaining, { community_id: communityId, status }]
         : remaining;
+    });
+    setCommunities((current) => {
+      if (status === 'active' && community) {
+        return current.some((item) => item.id === communityId)
+          ? current.map((item) =>
+              item.id === communityId ? { ...item, ...community } : item,
+            )
+          : [...current, community];
+      }
+      if (status !== 'active') {
+        return current.filter(
+          (item) =>
+            item.id !== communityId ||
+            Number(item.owner_id) === Number(user?.id),
+        );
+      }
+      return current;
     });
   };
 
@@ -171,11 +189,9 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
       <div className="grid w-full gap-8 p-5 text-white md:grid-cols-[300px_minmax(0,1fr)]">
         <CommunitySideBar
           communities={communities}
-          memberships={memberships}
           loading={communitiesLoading}
           onCreatePost={() => setNewPostOpen((open) => !open)}
           onCreateCommunity={() => setNewCommunity((open) => !open)}
-          onMembershipChange={handleMembershipChange}
         />
 
         <div className="min-w-0">

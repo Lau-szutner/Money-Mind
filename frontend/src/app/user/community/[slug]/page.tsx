@@ -43,9 +43,11 @@ export default function CommunityDetailPage() {
   const sidebarMembership = memberships.find(
     (membership) => membership.community_id === community?.id,
   );
-  const membershipStatus = membershipsLoaded
-    ? (sidebarMembership?.status ?? null)
-    : (community?.membershipStatus ?? null);
+  const membershipStatus = community?.is_private
+    ? (community.membershipStatus ?? null)
+    : membershipsLoaded
+      ? (sidebarMembership?.status ?? null)
+      : (community?.membershipStatus ?? null);
 
   useEffect(() => {
     let cancelled = false;
@@ -54,10 +56,12 @@ export default function CommunityDetailPage() {
       setLoading(true);
       setLoadError(null);
       try {
-        const [communityData, postsData] = await Promise.all([
-          getCommunityBySlug(slug),
-          getCommunityPosts(slug, postSort, 20, 0),
-        ]);
+        const communityData = await getCommunityBySlug(slug);
+        const postsData =
+          communityData.is_private &&
+          communityData.membershipStatus !== 'active'
+            ? []
+            : await getCommunityPosts(slug, postSort, 20, 0);
         const communityPosts = postsData.map((post) => ({
           id: post.id,
           authorId: post.User.id,
@@ -149,9 +153,12 @@ export default function CommunityDetailPage() {
       if (membershipStatus === 'active' || membershipStatus === 'pending') {
         await leaveCommunity(community.id);
         onMembershipChange(community.id, null);
+        setCommunity((current) =>
+          current ? { ...current, membershipStatus: null } : current,
+        );
         if (membershipStatus === 'active') {
           setCommunity((current) =>
-            current
+            current && typeof current.memberCount === 'number'
               ? {
                   ...current,
                   memberCount: Math.max(0, current.memberCount - 1),
@@ -161,10 +168,13 @@ export default function CommunityDetailPage() {
         }
       } else {
         const result = await joinCommunity(community.id);
-        onMembershipChange(community.id, result.status);
+        onMembershipChange(community.id, result.status, community);
+        setCommunity((current) =>
+          current ? { ...current, membershipStatus: result.status } : current,
+        );
         if (result.status === 'active') {
           setCommunity((current) =>
-            current
+            current && typeof current.memberCount === 'number'
               ? { ...current, memberCount: current.memberCount + 1 }
               : current,
           );
@@ -257,7 +267,8 @@ export default function CommunityDetailPage() {
         )} */}
         <p className="flex items-center gap-2">
           <IoMdPerson />
-          Miembros: {community.memberCount}{' '}
+          {typeof community.memberCount === 'number' &&
+            `Miembros: ${community.memberCount}`}
         </p>
 
         <p className="flex items-center gap-2">
@@ -270,8 +281,12 @@ export default function CommunityDetailPage() {
         </p>
 
         <p className="mt-1 inline-flex items-center gap-2">
-          <FaBirthdayCake aria-hidden="true" />
-          Creada el {formatDate(community.createdAt)}
+          {community.createdAt && (
+            <>
+              <FaBirthdayCake aria-hidden="true" />
+              Creada el {formatDate(community.createdAt)}
+            </>
+          )}
         </p>
         {community.topics && community.topics.length > 0 && (
           <ul className="flex flex-wrap gap-2" aria-label="Temas de interés">
@@ -313,65 +328,72 @@ export default function CommunityDetailPage() {
         )}
       </div>
 
-      <div className="space-y-4">
-        <div className="flex justify-end">
-          <select
-            value={postSort}
-            onChange={(event) =>
-              setPostSort(event.target.value as 'recent' | 'popular')
-            }
-            className="rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm"
-            aria-label="Ordenar publicaciones"
-          >
-            <option value="recent">Recientes</option>
-            <option value="popular">Populares</option>
-          </select>
-        </div>
-        {posts.length === 0 ? (
-          <p>No hay publicaciones en esta comunidad.</p>
-        ) : (
-          posts.map((post) => (
-            <article key={post.id} className="p-5 bg-bgComponents rounded-xl">
-              <Post
-                {...post}
-                onPostUpdated={(postId, title, body) =>
-                  setPosts((current) =>
-                    current.map((item) =>
-                      item.id === postId ? { ...item, title, body } : item,
-                    ),
-                  )
-                }
-                onPostDeleted={(postId) =>
-                  setPosts((current) =>
-                    current.filter((item) => item.id !== postId),
-                  )
-                }
-                onVoteChange={(postId, voteScore, userVote) =>
-                  setPosts((current) =>
-                    sortPostsByScore(
+      {community.is_private && membershipStatus !== 'active' ? (
+        <p className="rounded-xl bg-bgComponents p-5 text-gray-300">
+          Esta es una comunidad privada. Solo verás sus publicaciones cuando el
+          propietario apruebe tu solicitud.
+        </p>
+      ) : (
+        <div className="space-y-4">
+          <div className="flex justify-end">
+            <select
+              value={postSort}
+              onChange={(event) =>
+                setPostSort(event.target.value as 'recent' | 'popular')
+              }
+              className="rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm"
+              aria-label="Ordenar publicaciones"
+            >
+              <option value="recent">Recientes</option>
+              <option value="popular">Populares</option>
+            </select>
+          </div>
+          {posts.length === 0 ? (
+            <p>No hay publicaciones en esta comunidad.</p>
+          ) : (
+            posts.map((post) => (
+              <article key={post.id} className="p-5 bg-bgComponents rounded-xl">
+                <Post
+                  {...post}
+                  onPostUpdated={(postId, title, body) =>
+                    setPosts((current) =>
                       current.map((item) =>
-                        item.id === postId
-                          ? { ...item, voteScore, userVote }
-                          : item,
+                        item.id === postId ? { ...item, title, body } : item,
                       ),
-                    ),
-                  )
-                }
-              />
-            </article>
-          ))
-        )}
-        {hasMorePosts && posts.length > 0 && (
-          <button
-            type="button"
-            onClick={() => void loadMorePosts()}
-            disabled={loadingMorePosts}
-            className="w-full rounded-md border border-neutral-700 px-4 py-2 text-sm hover:bg-neutral-800 disabled:opacity-50"
-          >
-            {loadingMorePosts ? 'Cargando...' : 'Cargar más'}
-          </button>
-        )}
-      </div>
+                    )
+                  }
+                  onPostDeleted={(postId) =>
+                    setPosts((current) =>
+                      current.filter((item) => item.id !== postId),
+                    )
+                  }
+                  onVoteChange={(postId, voteScore, userVote) =>
+                    setPosts((current) =>
+                      sortPostsByScore(
+                        current.map((item) =>
+                          item.id === postId
+                            ? { ...item, voteScore, userVote }
+                            : item,
+                        ),
+                      ),
+                    )
+                  }
+                />
+              </article>
+            ))
+          )}
+          {hasMorePosts && posts.length > 0 && (
+            <button
+              type="button"
+              onClick={() => void loadMorePosts()}
+              disabled={loadingMorePosts}
+              className="w-full rounded-md border border-neutral-700 px-4 py-2 text-sm hover:bg-neutral-800 disabled:opacity-50"
+            >
+              {loadingMorePosts ? 'Cargando...' : 'Cargar más'}
+            </button>
+          )}
+        </div>
+      )}
     </main>
   );
 }

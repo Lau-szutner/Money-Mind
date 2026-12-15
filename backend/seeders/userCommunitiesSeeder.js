@@ -50,6 +50,7 @@ export async function seedUserCommunities() {
     [lautaroUser, investments, 'moderator'],
     [lautaroUser, savings, 'admin'],
     [lautaroUser, crypto, 'member'],
+    [adminUser, investments, 'member'],
     [adminUser, savings, 'member'],
     [adminUser, crypto, 'admin'],
   ];

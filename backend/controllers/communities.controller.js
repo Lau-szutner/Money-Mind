@@ -1,4 +1,4 @@
-import { Op, col, fn, where } from 'sequelize';
+import { Op, col, fn, literal, where } from 'sequelize';
 import slugify from 'slugify';
 import {
   Community,
@@ -9,6 +9,10 @@ import {
 } from '../models/index.js';
 import { serializeCommunityMember } from '../utils/communityMembers.js';
 import { hasCommunityAccess, isCommunityOwner } from '../utils/communityAccess.js';
+import {
+  serializeDiscoverableCommunity,
+  serializePrivateCommunityPreview,
+} from '../utils/communityDiscovery.js';
 
 const normalizeCommunityName = (name) =>
   typeof name === 'string' ? name.trim() : '';
@@ -39,15 +43,153 @@ const createCommunitySlug = async (name) => {
 
 export const getAllCommunities = async (req, response) => {
   try {
-    const communities = await Community.findAll();
+    const communities = await Community.findAll({
+      where: { is_private: false },
+      attributes: [
+        'id',
+        'name',
+        'slug',
+        'description',
+        'topics',
+        'image_url',
+        'is_private',
+        'createdAt',
+      ],
+      order: [['name', 'ASC']],
+    });
     response.status(200).json(communities);
   } catch (error) {
-    response.status(500).json(
-      {
-        message: 'Error al obtener las comunidades',
+    console.error(error);
+    response.status(500).json({ message: 'Error al obtener las comunidades' });
+  }
+};
+
+export const discoverCommunities = async (req, response) => {
+  const search =
+    typeof req.query.search === 'string' ? req.query.search.trim() : '';
+  const topic =
+    typeof req.query.topic === 'string' ? req.query.topic.trim() : '';
+  const sort = ['members', 'posts', 'active', 'recent'].includes(req.query.sort)
+    ? req.query.sort
+    : 'members';
+  const limit = Math.min(Math.max(Number(req.query.limit) || 12, 1), 50);
+  const offset = Math.max(Number(req.query.offset) || 0, 0);
+
+  if (search.length > 100 || topic.length > 80) {
+    return response.status(400).json({ message: 'Filtro de búsqueda demasiado largo' });
+  }
+  if (!Number.isSafeInteger(offset)) {
+    return response.status(400).json({ message: 'Paginación inválida' });
+  }
+
+  try {
+    const whereClause = { is_private: false };
+    if (search) {
+      whereClause[Op.or] = [
+        { name: { [Op.like]: `%${search}%` } },
+        { description: { [Op.like]: `%${search}%` } },
+      ];
+    }
+    if (topic) {
+      whereClause[Op.and] = [
+        literal(`JSON_CONTAINS(\`topics\`, ${sequelize.escape(JSON.stringify(topic))})`),
+      ];
+    }
+
+    const rows = await Community.findAll({
+      where: whereClause,
+      attributes: [
+        'id',
+        'owner_id',
+        'name',
+        'slug',
+        'description',
+        'topics',
+        'image_url',
+        'createdAt',
+        [
+          literal(`(
+            SELECT COUNT(*) FROM user_communities AS active_members
+            WHERE active_members.community_id = Community.id
+              AND active_members.status = 'active'
+          ) + CASE WHEN EXISTS (
+            SELECT 1 FROM user_communities AS owner_membership
+            WHERE owner_membership.community_id = Community.id
+              AND owner_membership.user_id = Community.owner_id
+              AND owner_membership.status = 'active'
+          ) THEN 0 ELSE 1 END`),
+          'memberCount',
+        ],
+        [
+          literal(`(
+            SELECT COUNT(*) FROM posts AS community_posts
+            WHERE community_posts.fk_community_id = Community.id
+              AND community_posts.deleted_at IS NULL
+          )`),
+          'postCount',
+        ],
+        [
+          literal(`(
+            SELECT MAX(community_posts.created_at) FROM posts AS community_posts
+            WHERE community_posts.fk_community_id = Community.id
+              AND community_posts.deleted_at IS NULL
+          )`),
+          'lastPostAt',
+        ],
+      ],
+      order:
+        sort === 'members'
+          ? [[literal('memberCount'), 'DESC'], ['name', 'ASC']]
+          : sort === 'posts'
+            ? [[literal('postCount'), 'DESC'], ['name', 'ASC']]
+            : sort === 'active'
+              ? [[literal('lastPostAt'), 'DESC'], ['name', 'ASC']]
+              : [['createdAt', 'DESC']],
+      limit: limit + 1,
+      offset,
+    });
+
+    const publicTopicRows = await Community.findAll({
+      where: { is_private: false },
+      attributes: ['topics'],
+    });
+    const topics = [
+      ...new Set(
+        publicTopicRows.flatMap((community) =>
+          Array.isArray(community.topics) ? community.topics : [],
+        ),
+      ),
+    ].sort((a, b) => a.localeCompare(b, 'es'));
+    const page = rows.slice(0, limit);
+    const memberships = await UserCommunity.findAll({
+      where: {
+        user_id: req.userId,
+        community_id: { [Op.in]: page.map((community) => community.id) },
       },
-      error,
+      attributes: ['community_id', 'status'],
+    });
+    const statusByCommunity = new Map(
+      memberships.map(({ community_id, status }) => [community_id, status]),
     );
+    const communities = page.map((community) => {
+      const ownerIsUser = Number(community.owner_id) === Number(req.userId);
+      return serializeDiscoverableCommunity({
+        ...community.toJSON(),
+        membershipStatus: ownerIsUser
+          ? 'active'
+          : (statusByCommunity.get(community.id) ?? null),
+      });
+    });
+
+    response.status(200).json({
+      communities,
+      topics,
+      hasMore: rows.length > limit,
+      nextOffset: offset + communities.length,
+    });
+  } catch (error) {
+    console.error(error);
+    response.status(500).json({ message: 'Error al explorar comunidades' });
   }
 };
 
@@ -170,44 +312,6 @@ export const createCommunity = async (req, response) => {
         .json({ error: 'Ya existe una comunidad con ese nombre o URL' });
     }
     response.status(500).json({ error: 'Error al crear la comunidad' });
-  }
-};
-
-export const getCommunityById = async (req, response) => {
-  const { id } = req.params;
-  const userId = req.userId;
-
-  try {
-    const community = await Community.findByPk(id, {
-      include: [
-        {
-          model: UserCommunity,
-          include: [User],
-        },
-      ],
-    });
-
-    if (!community) {
-      return response.status(404).json({ error: 'Comunidad no encontrada' });
-    }
-
-    // Si es privada y el usuario no es miembro, no mostrar detalles
-    if (community.is_private) {
-      const membership = await UserCommunity.findOne({
-        where: { user_id: userId, community_id: id },
-        attributes: ['status', 'role'],
-      });
-      if (!hasCommunityAccess(community, userId, membership?.status)) {
-        return response
-          .status(403)
-          .json({ error: 'Acceso denegado a comunidad privada' });
-      }
-    }
-
-    response.status(200).json(community);
-  } catch (error) {
-    console.error(error);
-    response.status(500).json({ error: 'Error al obtener la comunidad' });
   }
 };
 
@@ -519,9 +623,12 @@ export const getCommunityBySlug = async (req, response) => {
 
     if (community.is_private) {
       if (!hasCommunityAccess(community, userId, membership?.status)) {
-        return response
-          .status(403)
-          .json({ error: 'Acceso denegado a comunidad privada' });
+        return response.status(200).json(
+          serializePrivateCommunityPreview(
+            community,
+            membership?.status ?? null,
+          ),
+        );
       }
     }
 

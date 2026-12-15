@@ -4,6 +4,7 @@ import { seedCategories } from './categoriesSeeder.js';
 import { seedCommunities } from './communitiesSeeder.js';
 import { seedUserCommunities } from './userCommunitiesSeeder.js';
 import { seedPosts } from './postsSeeder.js';
+import { seedComments } from './commentsSeeder.js';
 import { seedTransactions } from './transactionsSeeder.js';
 import { seedRealisticTransactions } from './monthRealisticTransactionsSeeder.js';
 import { seedCourses } from './coursesSeeder.js';
@@ -14,6 +15,7 @@ const seedSteps = [
   ['comunidades', seedCommunities],
   ['membresías', seedUserCommunities],
   ['publicaciones', seedPosts],
+  ['comentarios de prueba', seedComments],
   ['transacciones', seedTransactions],
   ['transacciones realistas', seedRealisticTransactions],
   ['cursos', seedCourses],

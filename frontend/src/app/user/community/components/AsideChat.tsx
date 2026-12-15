@@ -1,15 +1,13 @@
 import { useState } from 'react';
 import { SectionHeading } from '@/app/user/community/components/SectionHeading';
 
-const CHAT_NAMES = ['MoneyGOl123', 'nickBlack1', 'CoffeBlow'];
-
 export const ChatsSection = () => {
   const [isExpanded, setIsExpanded] = useState(false);
 
   return (
     <section className="h-fit rounded bg-bgComponents p-3">
       <SectionHeading
-        title="Conversaciones"
+        title="Conversaciones · demo"
         expanded={isExpanded}
         controlsId="chat-list"
         onToggle={() => setIsExpanded((expanded) => !expanded)}
@@ -22,13 +20,14 @@ export const ChatsSection = () => {
         }`}
       >
         <div className="overflow-hidden">
-          <ul id="chat-list" aria-hidden={!isExpanded} className="font-light">
-            {CHAT_NAMES.map((chat) => (
-              <li key={chat} className="text-gray-400 hover:text-greenIn">
-                {chat}
-              </li>
-            ))}
-          </ul>
+          <p
+            id="chat-list"
+            aria-hidden={!isExpanded}
+            className="py-2 text-sm text-gray-400"
+          >
+            El chat aún no está disponible. Este espacio es solo una vista de
+            demostración.
+          </p>
         </div>
       </div>
     </section>
