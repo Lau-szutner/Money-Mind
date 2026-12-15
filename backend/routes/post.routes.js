@@ -7,6 +7,8 @@ import {
   togglePostUpvote,
   getPostComments,
   createPostComment,
+  updatePostComment,
+  deletePostComment,
   getCommunityPostById,
   createPost,
   updatePost,
@@ -40,6 +42,8 @@ router.post('/:id/upvote', authenticateToken, togglePostUpvote);
 router.post('/:id/report', authenticateToken, createPostReport);
 router.get('/:id/comments', authenticateToken, getPostComments);
 router.post('/:id/comments', authenticateToken, createPostComment);
+router.put('/comments/:commentId', authenticateToken, updatePostComment);
+router.delete('/comments/:commentId', authenticateToken, deletePostComment);
 
 /**
  * RUTAS DE ACCIÓN (POST, PUT, DELETE)

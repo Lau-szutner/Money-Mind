@@ -80,6 +80,10 @@ export const getFeedPosts = async (req, res) => {
   const userId = req.userId; // Viene del middleware de auth
 
   try {
+    const sort = req.query.sort === 'popular' ? 'popular' : 'recent';
+    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 50);
+    const offset = Math.max(Number(req.query.offset) || 0, 0);
+
     // Buscar IDs de comunidades donde el usuario es miembro activo
     const userCommunities = await UserCommunity.findAll({
       where: { user_id: userId, status: 'active' },
@@ -103,8 +107,15 @@ export const getFeedPosts = async (req, res) => {
         { model: User, attributes: ['id', 'name'] },
         { model: Community, attributes: ['id', 'name', 'slug'] },
       ],
-      order: [['createdAt', 'DESC']],
-      limit: 20,
+      order:
+        sort === 'popular'
+          ? [
+              ['vote_score', 'DESC'],
+              ['createdAt', 'DESC'],
+            ]
+          : [['createdAt', 'DESC']],
+      limit,
+      offset,
     });
 
     res.status(200).json(await addUserVoteState(posts, userId));
@@ -117,6 +128,9 @@ export const getFeedPosts = async (req, res) => {
 
 export const getCommunityPosts = async (req, res) => {
   try {
+    const sort = req.query.sort === 'popular' ? 'popular' : 'recent';
+    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 50);
+    const offset = Math.max(Number(req.query.offset) || 0, 0);
     const community = await Community.findOne({
       where: { slug: req.params.slug },
       attributes: ['id', 'is_private', 'owner_id'],
@@ -149,8 +163,15 @@ export const getCommunityPosts = async (req, res) => {
         { model: User, attributes: ['id', 'name'] },
         { model: Community, attributes: ['id', 'name', 'slug'] },
       ],
-      order: [['createdAt', 'DESC']],
-      limit: 20,
+      order:
+        sort === 'popular'
+          ? [
+              ['vote_score', 'DESC'],
+              ['createdAt', 'DESC'],
+            ]
+          : [['createdAt', 'DESC']],
+      limit,
+      offset,
     });
 
     res.status(200).json(await addUserVoteState(posts, req.userId));
@@ -367,6 +388,119 @@ export const createPostComment = async (req, res) => {
   }
 };
 
+export const updatePostComment = async (req, res) => {
+  const commentId = Number(req.params.commentId);
+  const body =
+    typeof req.body.body === 'string' ? req.body.body.trim() : '';
+
+  if (!Number.isInteger(commentId) || commentId < 1) {
+    return res.status(400).json({ message: 'ID de comentario inválido' });
+  }
+  if (!body || body.length > 2000) {
+    return res.status(400).json({
+      message: 'El comentario debe tener entre 1 y 2000 caracteres',
+    });
+  }
+
+  try {
+    const comment = await PostComment.findByPk(commentId, {
+      include: [{ model: Post, attributes: ['id'] }],
+    });
+    if (!comment) {
+      return res.status(404).json({ message: 'Comentario no encontrado' });
+    }
+    if (Number(comment.fk_user_id) !== Number(req.userId)) {
+      return res
+        .status(403)
+        .json({ message: 'No tienes permiso para editar este comentario' });
+    }
+
+    await comment.update({ body });
+    return res.status(200).json(await PostComment.findByPk(comment.id, {
+      include: [{ model: User, attributes: ['id', 'name'] }],
+    }));
+  } catch (error) {
+    return res.status(500).json({
+      message: 'Error al actualizar el comentario',
+      error: error.message,
+    });
+  }
+};
+
+export const deletePostComment = async (req, res) => {
+  const commentId = Number(req.params.commentId);
+  if (!Number.isInteger(commentId) || commentId < 1) {
+    return res.status(400).json({ message: 'ID de comentario inválido' });
+  }
+
+  try {
+    await sequelize.transaction(async (transaction) => {
+      const comment = await PostComment.findByPk(commentId, {
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+      if (!comment) return { notFound: true };
+      if (Number(comment.fk_user_id) !== Number(req.userId)) {
+        return { forbidden: true };
+      }
+
+      const allComments = await PostComment.findAll({
+        where: { fk_post_id: comment.fk_post_id },
+        attributes: ['id', 'parent_comment_id'],
+        transaction,
+        lock: transaction.LOCK.SHARE,
+      });
+      const idsToDelete = new Set([commentId]);
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (const candidate of allComments) {
+          if (
+            candidate.parent_comment_id != null &&
+            idsToDelete.has(candidate.parent_comment_id) &&
+            !idsToDelete.has(candidate.id)
+          ) {
+            idsToDelete.add(candidate.id);
+            changed = true;
+          }
+        }
+      }
+
+      await PostComment.destroy({
+        where: { id: { [Op.in]: [...idsToDelete] } },
+        transaction,
+      });
+      const post = await Post.findByPk(comment.fk_post_id, {
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+      if (post) {
+        const nextCount = Math.max(
+          0,
+          (post.comment_count ?? 0) - idsToDelete.size,
+        );
+        await post.update({ comment_count: nextCount }, { transaction });
+      }
+      return { deleted: true };
+    }).then((result) => {
+      if (result?.notFound) {
+        return res.status(404).json({ message: 'Comentario no encontrado' });
+      }
+      if (result?.forbidden) {
+        return res
+          .status(403)
+          .json({ message: 'No tienes permiso para eliminar este comentario' });
+      }
+      return res.status(200).json({ message: 'Comentario eliminado' });
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: 'Error al eliminar el comentario',
+      error: error.message,
+    });
+  }
+};
+
 // 2. Obtener todos los posts (Global)
 export const getAllPosts = async (req, res) => {
   try {
@@ -448,15 +582,56 @@ export const getCommunityPostById = async (req, res) => {
 export const createPost = async (req, res) => {
   const { title, body, post_type, url, fk_community_id } = req.body;
   const userId = req.userId;
+  const normalizedTitle = typeof title === 'string' ? title.trim() : '';
+  const normalizedBody =
+    body === undefined || body === null
+      ? ''
+      : typeof body === 'string'
+        ? body
+        : null;
+  const communityId = Number(fk_community_id);
+  const postType = typeof post_type === 'string' ? post_type : 'text';
 
-  if (!title || !fk_community_id) {
-    return res
-      .status(400)
-      .json({ error: 'Título y Comunidad son obligatorios' });
+  if (
+    !normalizedTitle ||
+    normalizedTitle.length > 300 ||
+    !Number.isInteger(communityId) ||
+    communityId < 1
+  ) {
+    return res.status(400).json({
+      message:
+        'El título y la comunidad son obligatorios; el título no puede superar 300 caracteres',
+    });
+  }
+  if (normalizedBody === null || normalizedBody.length > 10000) {
+    return res.status(400).json({
+      message: 'El contenido debe ser texto de hasta 10000 caracteres',
+    });
+  }
+  if (!['text', 'link', 'image', 'video'].includes(postType)) {
+    return res.status(400).json({ message: 'Tipo de publicación inválido' });
+  }
+  if (postType === 'image' || postType === 'video') {
+    return res.status(400).json({
+      message: 'Las publicaciones con imagen o video aún no están disponibles',
+    });
+  }
+  if (postType === 'link') {
+    if (typeof url !== 'string') {
+      return res.status(400).json({ message: 'La URL del enlace es obligatoria' });
+    }
+    try {
+      const parsedUrl = new URL(url);
+      if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
+        throw new Error('invalid protocol');
+      }
+    } catch {
+      return res.status(400).json({ message: 'La URL del enlace no es válida' });
+    }
   }
 
   try {
-    const community = await Community.findByPk(fk_community_id, {
+    const community = await Community.findByPk(communityId, {
       attributes: ['id', 'owner_id'],
     });
     if (!community) {
@@ -468,7 +643,7 @@ export const createPost = async (req, res) => {
       : await UserCommunity.findOne({
           where: {
             user_id: userId,
-            community_id: fk_community_id,
+            community_id: communityId,
             status: 'active',
           },
         });
@@ -480,16 +655,16 @@ export const createPost = async (req, res) => {
     }
 
     // Generar slug básico si no usas Hooks en el modelo
-    const generatedSlug = `${slugify(title, { lower: true })}-${Date.now()}`;
+    const generatedSlug = `${slugify(normalizedTitle, { lower: true })}-${Date.now()}`;
 
     const result = await Post.create({
       fk_user_id: userId,
-      fk_community_id,
-      title,
-      body,
+      fk_community_id: communityId,
+      title: normalizedTitle,
+      body: normalizedBody,
       slug: generatedSlug,
-      post_type: post_type || 'text',
-      url: post_type === 'link' ? url : null,
+      post_type: postType,
+      url: postType === 'link' ? url.trim() : null,
     });
 
     res.status(201).json({ message: 'Publicación creada', post: result });
@@ -518,6 +693,11 @@ export const updatePost = async (req, res) => {
   }
   if (body !== undefined && body !== null && typeof body !== 'string') {
     return res.status(400).json({ message: 'El contenido debe ser texto' });
+  }
+  if (body !== undefined && body !== null && body.length > 10000) {
+    return res.status(400).json({
+      message: 'El contenido no puede superar 10000 caracteres',
+    });
   }
   if (title === undefined && body === undefined) {
     return res.status(400).json({ message: 'No hay cambios para guardar' });

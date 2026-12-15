@@ -26,11 +26,11 @@
 
 ## Sprint 3 — Publicaciones y participación (17–18 de diciembre)
 
-- [ ] Completar validación de servidor para título, cuerpo, tipo de publicación y URL; desactivar opciones de imagen/video hasta que exista almacenamiento.
-- [ ] Añadir paginación y orden por recientes y populares; evitar ordenar únicamente el lote más reciente en el cliente.
-- [ ] Completar edición/eliminación de comentarios y respuestas; permitir moderación de contenido denunciado.
-- [ ] Revisar votos, contadores y conteo de comentarios para que no diverjan con operaciones repetidas o concurrentes.
-- [ ] Agregar estados de carga, error, vacío y reintento en feed, posts y comentarios.
+- [x] Completar validación de servidor para título, cuerpo, tipo de publicación y URL; desactivar opciones de imagen/video hasta que exista almacenamiento.
+- [x] Añadir paginación y orden por recientes y populares; evitar ordenar únicamente el lote más reciente en el cliente.
+- [x] Completar edición/eliminación de comentarios y respuestas; permitir moderación de contenido denunciado.
+- [x] Revisar votos, contadores y conteo de comentarios para que no diverjan con operaciones repetidas o concurrentes.
+- [x] Agregar estados de carga, error, vacío y reintento en feed, posts y comentarios.
 
 **Criterio de aceptación:** los miembros pueden publicar, votar y conversar; el contenido persiste al recargar y los errores no se presentan como feeds vacíos.
 

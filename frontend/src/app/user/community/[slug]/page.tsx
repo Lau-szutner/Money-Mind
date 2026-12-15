@@ -32,6 +32,9 @@ export default function CommunityDetailPage() {
   const [membershipLoading, setMembershipLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [postSort, setPostSort] = useState<'recent' | 'popular'>('recent');
+  const [loadingMorePosts, setLoadingMorePosts] = useState(false);
+  const [hasMorePosts, setHasMorePosts] = useState(true);
   const isOwner = Boolean(community && user && community.owner_id === user.id);
   const canModerate =
     isOwner ||
@@ -53,7 +56,7 @@ export default function CommunityDetailPage() {
       try {
         const [communityData, postsData] = await Promise.all([
           getCommunityBySlug(slug),
-          getCommunityPosts(slug),
+          getCommunityPosts(slug, postSort, 20, 0),
         ]);
         const communityPosts = postsData.map((post) => ({
           id: post.id,
@@ -70,7 +73,12 @@ export default function CommunityDetailPage() {
 
         if (!cancelled) {
           setCommunity(communityData);
-          setPosts(sortPostsByScore(communityPosts));
+          setPosts(
+            postSort === 'popular'
+              ? communityPosts
+              : sortPostsByScore(communityPosts),
+          );
+          setHasMorePosts(postsData.length === 20);
         }
       } catch (error) {
         if (!cancelled) {
@@ -89,7 +97,48 @@ export default function CommunityDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [slug, loadRetry]);
+  }, [slug, loadRetry, postSort]);
+
+  const loadMorePosts = async () => {
+    if (loadingMorePosts || !hasMorePosts) return;
+    setLoadingMorePosts(true);
+    setLoadError(null);
+    try {
+      const postsData = await getCommunityPosts(
+        slug,
+        postSort,
+        20,
+        posts.length,
+      );
+      const formatted = postsData.map((post) => ({
+        id: post.id,
+        authorId: post.User.id,
+        user: post.User.name,
+        community: post.Community,
+        title: post.title,
+        body: post.body,
+        createdAt: post.createdAt ? formatDate(post.createdAt) : '00/00/0000',
+        voteScore: post.voteScore,
+        commentCount: post.commentCount,
+        userVote: post.userVote,
+      }));
+      setPosts((current) => [
+        ...current,
+        ...formatted.filter(
+          (nextPost) => !current.some((post) => post.id === nextPost.id),
+        ),
+      ]);
+      setHasMorePosts(postsData.length === 20);
+    } catch (error) {
+      setLoadError(
+        error instanceof Error
+          ? error.message
+          : 'No se pudieron cargar más publicaciones',
+      );
+    } finally {
+      setLoadingMorePosts(false);
+    }
+  };
 
   const handleMembershipToggle = async () => {
     if (!community || membershipLoading) return;
@@ -265,6 +314,19 @@ export default function CommunityDetailPage() {
       </div>
 
       <div className="space-y-4">
+        <div className="flex justify-end">
+          <select
+            value={postSort}
+            onChange={(event) =>
+              setPostSort(event.target.value as 'recent' | 'popular')
+            }
+            className="rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm"
+            aria-label="Ordenar publicaciones"
+          >
+            <option value="recent">Recientes</option>
+            <option value="popular">Populares</option>
+          </select>
+        </div>
         {posts.length === 0 ? (
           <p>No hay publicaciones en esta comunidad.</p>
         ) : (
@@ -298,6 +360,16 @@ export default function CommunityDetailPage() {
               />
             </article>
           ))
+        )}
+        {hasMorePosts && posts.length > 0 && (
+          <button
+            type="button"
+            onClick={() => void loadMorePosts()}
+            disabled={loadingMorePosts}
+            className="w-full rounded-md border border-neutral-700 px-4 py-2 text-sm hover:bg-neutral-800 disabled:opacity-50"
+          >
+            {loadingMorePosts ? 'Cargando...' : 'Cargar más'}
+          </button>
         )}
       </div>
     </main>

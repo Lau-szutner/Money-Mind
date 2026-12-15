@@ -125,7 +125,7 @@ export const NewPostModal = ({
             Tipo de publicación
           </label>
           <div className="flex gap-2">
-            {(['text', 'link', 'image', 'video'] as const).map((type) => (
+            {(['text', 'link'] as const).map((type) => (
               <button
                 key={type}
                 type="button"

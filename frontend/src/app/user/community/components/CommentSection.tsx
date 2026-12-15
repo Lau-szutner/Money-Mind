@@ -11,6 +11,8 @@ interface CommentSectionProps {
   onRetry: () => void;
   onReply: (parentCommentId: number, body: string) => Promise<void>;
   onComment: (body: string) => Promise<void>;
+  onEdit: (commentId: number, body: string) => Promise<void>;
+  onDelete: (commentId: number) => Promise<void>;
   onClose: () => void;
 }
 
@@ -21,6 +23,8 @@ export const CommentSection = ({
   onRetry,
   onReply,
   onComment,
+  onEdit,
+  onDelete,
   onClose,
 }: CommentSectionProps) => (
   <section className="mt-5 border-t border-neutral-700 pt-4">
@@ -52,6 +56,8 @@ export const CommentSection = ({
             comment={comment}
             depth={0}
             onReply={onReply}
+            onEdit={onEdit}
+            onDelete={onDelete}
           />
         ))}
       </ul>

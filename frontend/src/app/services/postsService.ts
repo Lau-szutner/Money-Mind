@@ -15,17 +15,24 @@ const getApiError = async (response: Response, fallback: string) => {
   return `${fallback} (HTTP ${response.status})`;
 };
 
-export const getFeedPosts = async (): Promise<CommunityPostResponse[]> => {
+export const getFeedPosts = async (
+  sort: 'recent' | 'popular' = 'recent',
+  limit = 20,
+  offset = 0,
+): Promise<CommunityPostResponse[]> => {
   // Extraemos el token de las cookies
   const token = Cookies.get('authToken');
 
-  const res = await fetch(`${apiUrl}posts/feed`, {
+  const res = await fetch(
+    `${apiUrl}posts/feed?sort=${encodeURIComponent(sort)}&limit=${limit}&offset=${offset}`,
+    {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
     },
-  });
+    },
+  );
 
   if (!res.ok) {
     if (res.status === 401) {
@@ -73,10 +80,13 @@ export const getPostByIdAndSlug = async (
 
 export const getCommunityPosts = async (
   slug: string,
+  sort: 'recent' | 'popular' = 'recent',
+  limit = 20,
+  offset = 0,
 ): Promise<CommunityPostResponse[]> => {
   const token = Cookies.get('authToken');
   const res = await fetch(
-    `${apiUrl}posts/community/${encodeURIComponent(slug)}`,
+    `${apiUrl}posts/community/${encodeURIComponent(slug)}?sort=${encodeURIComponent(sort)}&limit=${limit}&offset=${offset}`,
     {
       method: 'GET',
       headers: {
@@ -164,6 +174,40 @@ export const createPostComment = async (
     );
   }
   return response.json();
+};
+
+export const updatePostComment = async (
+  commentId: number,
+  body: string,
+): Promise<PostCommentType> => {
+  const token = Cookies.get('authToken');
+  const response = await fetch(`${apiUrl}posts/comments/${commentId}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ body }),
+  });
+  if (!response.ok) {
+    throw new Error(
+      await getApiError(response, 'No se pudo editar el comentario'),
+    );
+  }
+  return response.json();
+};
+
+export const deletePostComment = async (commentId: number): Promise<void> => {
+  const token = Cookies.get('authToken');
+  const response = await fetch(`${apiUrl}posts/comments/${commentId}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok) {
+    throw new Error(
+      await getApiError(response, 'No se pudo eliminar el comentario'),
+    );
+  }
 };
 
 export const createPost = async (data: {

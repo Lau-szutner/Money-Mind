@@ -26,6 +26,9 @@ export default function Community() {
   const [loading, setLoading] = useState(true);
   const [feedError, setFeedError] = useState<string | null>(null);
   const [feedRetry, setFeedRetry] = useState(0);
+  const [feedSort, setFeedSort] = useState<'recent' | 'popular'>('recent');
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
   const [posts, setPosts] = useState<PostType[]>([]);
   const followedCommunityIds = memberships
     .filter((membership) => membership.status === 'active')
@@ -40,7 +43,7 @@ export default function Community() {
       setLoading(true);
       setFeedError(null);
       try {
-        const data = await getFeedPosts();
+        const data = await getFeedPosts(feedSort, 20, 0);
 
         const postsFormatted = data.map((post) => ({
           id: post.id,
@@ -55,7 +58,14 @@ export default function Community() {
           userVote: post.userVote,
         }));
 
-        if (!cancelled) setPosts(sortPostsByScore(postsFormatted));
+        if (!cancelled) {
+          setPosts(
+            feedSort === 'popular'
+              ? postsFormatted
+              : sortPostsByScore(postsFormatted),
+          );
+          setHasMore(data.length === 20);
+        }
       } catch (error) {
         if (!cancelled) {
           setFeedError(
@@ -73,7 +83,43 @@ export default function Community() {
     return () => {
       cancelled = true;
     };
-  }, [followedCommunityKey, feedRetry]);
+  }, [followedCommunityKey, feedRetry, feedSort]);
+
+  const loadMore = async () => {
+    if (loadingMore || !hasMore) return;
+    setLoadingMore(true);
+    setFeedError(null);
+    try {
+      const data = await getFeedPosts(feedSort, 20, posts.length);
+      const formatted = data.map((post) => ({
+        id: post.id,
+        authorId: post.User.id,
+        user: post.User.name,
+        community: post.Community,
+        title: post.title,
+        body: post.body,
+        createdAt: post.createdAt ? formatDate(post.createdAt) : '00/00/0000',
+        voteScore: post.voteScore,
+        commentCount: post.commentCount,
+        userVote: post.userVote,
+      }));
+      setPosts((current) => [
+        ...current,
+        ...formatted.filter(
+          (nextPost) => !current.some((post) => post.id === nextPost.id),
+        ),
+      ]);
+      setHasMore(data.length === 20);
+    } catch (error) {
+      setFeedError(
+        error instanceof Error
+          ? error.message
+          : 'No se pudieron cargar más publicaciones',
+      );
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   useEffect(() => {
     if (!createdPost) return;
@@ -88,6 +134,19 @@ export default function Community() {
 
   return (
     <main className="min-w-0 rounded-xl bg-bgComponents p-5">
+      <div className="mb-4">
+        <select
+          value={feedSort}
+          onChange={(event) =>
+            setFeedSort(event.target.value as 'recent' | 'popular')
+          }
+          className="rounded-md border border-neutral-700 bg-neutral-900 px-5 py-2"
+          aria-label="Ordenar publicaciones"
+        >
+          <option value="recent">Recientes</option>
+          <option value="popular">Populares</option>
+        </select>
+      </div>
       {loading ? (
         <p>Cargando posteos...</p>
       ) : feedError ? (
@@ -106,23 +165,35 @@ export default function Community() {
       ) : posts.length === 0 ? (
         <p>No hay publicaciones en las comunidades que sigues todavía.</p>
       ) : (
-        posts.map((post) => (
-          <FeedPostCard
-            key={post.id}
-            post={post}
-            onVoteChange={(postId, voteScore, userVote) =>
-              setPosts((current) =>
-                sortPostsByScore(
-                  current.map((item) =>
-                    item.id === postId
-                      ? { ...item, voteScore, userVote }
-                      : item,
+        <>
+          {posts.map((post) => (
+            <FeedPostCard
+              key={post.id}
+              post={post}
+              onVoteChange={(postId, voteScore, userVote) =>
+                setPosts((current) =>
+                  sortPostsByScore(
+                    current.map((item) =>
+                      item.id === postId
+                        ? { ...item, voteScore, userVote }
+                        : item,
+                    ),
                   ),
-                ),
-              )
-            }
-          />
-        ))
+                )
+              }
+            />
+          ))}
+          {hasMore && (
+            <button
+              type="button"
+              onClick={() => void loadMore()}
+              disabled={loadingMore}
+              className="mt-4 w-full rounded-md border border-neutral-700 px-4 py-2 text-sm hover:bg-neutral-800 disabled:opacity-50"
+            >
+              {loadingMore ? 'Cargando...' : 'Cargar más'}
+            </button>
+          )}
+        </>
       )}
     </main>
   );

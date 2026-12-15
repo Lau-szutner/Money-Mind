@@ -4,7 +4,7 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "test": "node --test test",
+    "test": "node --test test/*.test.js",
     "db:migrate": "sequelize-cli db:migrate --config config/sequelize.cjs",
     "db:migrate:status": "sequelize-cli db:migrate:status --config config/sequelize.cjs",
     "db:migrate:local": "dotenv -e .env.local -- sequelize-cli db:migrate --config config/sequelize.cjs",

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import {
   createPostComment,
+  deletePostComment,
   getPostComments,
+  updatePostComment,
 } from '@/app/services/postsService';
 import { PostCommentType } from '@/app/types/communities';
 import { buildCommentTree } from '@/app/utils/buildCommentTree';
@@ -59,6 +61,40 @@ export const usePostComments = (
     setCommentsOpen(true);
   };
 
+  const editComment = async (commentId: number, body: string) => {
+    const updated = await updatePostComment(commentId, body);
+    setComments((current) =>
+      current.map((comment) =>
+        comment.id === commentId ? { ...comment, ...updated } : comment,
+      ),
+    );
+  };
+
+  const removeComment = async (commentId: number) => {
+    await deletePostComment(commentId);
+    const idsToRemove = new Set<number>([commentId]);
+    let changed = true;
+    while (changed) {
+      changed = false;
+      comments.forEach((comment) => {
+        if (
+          comment.parent_comment_id != null &&
+          idsToRemove.has(comment.parent_comment_id) &&
+          !idsToRemove.has(comment.id)
+        ) {
+          idsToRemove.add(comment.id);
+          changed = true;
+        }
+      });
+    }
+    setComments((current) =>
+      current.filter((comment) => !idsToRemove.has(comment.id)),
+    );
+    setCommentsCount((current) =>
+      Math.max(0, current - idsToRemove.size),
+    );
+  };
+
   return {
     comments: buildCommentTree(comments),
     commentsCount,
@@ -69,5 +105,7 @@ export const usePostComments = (
     retryLoadingComments: loadComments,
     replyToComment,
     addComment,
+    editComment,
+    removeComment,
   };
 };

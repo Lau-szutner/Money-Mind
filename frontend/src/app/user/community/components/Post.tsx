@@ -65,6 +65,8 @@ const Post = ({
     retryLoadingComments,
     replyToComment,
     addComment,
+    editComment,
+    removeComment,
   } = usePostComments(id, commentCount);
   const isAuthor = currentUser?.id === authorId;
 
@@ -307,6 +309,8 @@ const Post = ({
           onRetry={retryLoadingComments}
           onReply={replyToComment}
           onComment={addComment}
+          onEdit={editComment}
+          onDelete={removeComment}
           onClose={toggleComments}
         />
       )}
