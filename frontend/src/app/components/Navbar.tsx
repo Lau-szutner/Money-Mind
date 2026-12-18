@@ -8,6 +8,7 @@ import Image from 'next/image';
 
 import { AuthStatus, useAuthContext } from '@/context/AuthProvider';
 import { fetchUnreadNotificationCount } from '@/app/services/notificationsService';
+import path from 'node:path/win32';
 
 interface NavLinkItem {
   href: string;
@@ -21,6 +22,8 @@ interface AuthDisplayProps {
 }
 
 const AuthDisplay = ({ status, userName, onLoginClick }: AuthDisplayProps) => {
+  const pathname = usePathname();
+
   if (status === AuthStatus.Checking) {
     return (
       <span className="text-gray-400 italic text-sm">Cargando usuario...</span>
@@ -35,7 +38,7 @@ const AuthDisplay = ({ status, userName, onLoginClick }: AuthDisplayProps) => {
     );
   }
 
-  if (status === AuthStatus.Unauthenticated) {
+  if (status === AuthStatus.Unauthenticated && pathname !== '/login') {
     return (
       // TODO: Cambiar o no el color de este boton?
       <Link
@@ -415,7 +418,10 @@ const Navbar = () => {
           }
         })
         .catch((error: unknown) => {
-          console.error('No se pudo actualizar el contador de notificaciones', error);
+          console.error(
+            'No se pudo actualizar el contador de notificaciones',
+            error,
+          );
           if (!cancelled) setNotificationCountError(true);
         });
     };
@@ -458,7 +464,7 @@ const Navbar = () => {
         : undefined;
 
   return (
-    <nav className="bg-bgComponents text-white w-full border-b border-neutral-800 px-4 sm:px-6 lg:px-8 py-3">
+    <nav className="bg-bgComponents text-white w-full border-b border-neutral-800 px-4 sm:px-6 lg:px-8 py-3 fixed top-0 z-40">
       {!isAuthenticated ? (
         <div className="w-full flex justify-between items-center max-w-7xl mx-auto">
           <Link href="/" className="flex items-center">

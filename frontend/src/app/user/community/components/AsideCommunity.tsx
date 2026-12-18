@@ -12,7 +12,7 @@ export const AsideCommunity = ({
   loading: boolean;
 }) => {
   const router = useRouter();
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(false);
 
   return (
     <section className="h-fit rounded-md bg-bgComponents p-3">

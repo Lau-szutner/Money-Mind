@@ -85,7 +85,7 @@ const DoLogin = ({ hasAccount }) => {
         value={formData.password}
         onChange={handleChange}
       />
-      <div className="w-full grid place-items-center gap-2 md:grid-cols-2 md">
+      <div className="w-full grid gap-2 grid-cols-2 md">
         <label className="flex items-center gap-2 md:justify-self-start">
           Recordarme
           <input type="checkbox" />

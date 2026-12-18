@@ -8,11 +8,11 @@ export default function Login() {
   const [hasAccount, setHasAccount] = useState(false);
 
   return (
-    <div className="flex flex-col h-full w-full items-center justify-center">
+    <div className="fixed inset-x-0 top-16 bottom-0 grid place-items-center overflow-y-auto px-4 py-6">
       {hasAccount ? (
-        <DoLogin hasAccount={() => setHasAccount(false)}></DoLogin>
+        <DoLogin hasAccount={() => setHasAccount(false)} />
       ) : (
-        <FormRegister hasAccount={() => setHasAccount(true)}></FormRegister>
+        <FormRegister hasAccount={() => setHasAccount(true)} />
       )}
     </div>
   );

@@ -19,7 +19,7 @@ export const SectionHeading = ({
       onClick={onToggle}
       aria-expanded={expanded}
       aria-controls={controlsId}
-      className="cursor-pointer rounded px-2 py-1 text-sm text-gray-400 hover:text-greenIn focus-visible:outline-2 focus-visible:outline-greenIn"
+      className="min-h-10 cursor-pointer rounded px-3 text-sm text-gray-400 hover:text-greenIn focus-visible:outline focus-visible:outline-2 focus-visible:outline-greenIn"
     >
       {expanded ? 'Ocultar' : 'Mostrar'}
     </button>

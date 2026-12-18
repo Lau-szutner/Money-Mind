@@ -49,7 +49,9 @@ export const TransactionsList = ({
 
       <div className="component-container flex flex-col gap-5 justify-center items-center">
         <div className="border-b-2 w-full grid md:grid-cols-2">
-          <h2 className="text-heading-lg font-bold">Transacciones</h2>
+          <h2 className="text-2xl font-bold sm:text-heading-lg">
+            Transacciones
+          </h2>
         </div>
 
         <FilterButton

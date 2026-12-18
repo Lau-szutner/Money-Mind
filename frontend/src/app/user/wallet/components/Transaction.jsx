@@ -142,7 +142,7 @@ export const Transaction = ({
               <img
                 src={`/transactionIcons/${category}.svg`}
                 alt=""
-                className="w-10 mr-5"
+                className="w-10 mr-5 hidden md:block"
               />
             )}
             <div>

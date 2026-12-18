@@ -42,8 +42,7 @@ export default function Wallet() {
 
   const monthlyGoalContributions = transactions.reduce(
     (total, transaction) =>
-      total +
-      (transaction.isGoalContribution ? Number(transaction.amount) : 0),
+      total + (transaction.isGoalContribution ? Number(transaction.amount) : 0),
     0,
   );
 
@@ -177,7 +176,9 @@ export default function Wallet() {
               income={income}
               spends={spends}
               monthlyGoalContributions={formatNumber(monthlyGoalContributions)}
-              availableBalance={formatNumber(balance - monthlyGoalContributions)}
+              availableBalance={formatNumber(
+                balance - monthlyGoalContributions,
+              )}
               onDateSelected={handleDateSelected}
               onTransactionAdded={refreshSelectedMonth}
               month={selectedMonth}
@@ -190,7 +191,7 @@ export default function Wallet() {
           </div>
           <div className="grid gap-5 h-fit">
             <TransactionsPie transactions={transactions} />
-            {/* <Tracker transactions={transactions} /> */}
+            <Tracker transactions={transactions} />
           </div>
           <Goals
             month={selectedMonth}

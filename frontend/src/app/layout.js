@@ -25,10 +25,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="es" className={`${montserrat.variable} h-full`}>
-      <body className="font-sans h-full grid grid-rows-[auto_1fr_auto] gap-10">
+      <body className="font-sans min-h-screen">
         <AuthProvider>
           <Navbar />
-          {children}
+          <div className="pt-[68px]">{children}</div>
           {/* <Footer /> */}
         </AuthProvider>
       </body>
