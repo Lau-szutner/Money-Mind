@@ -59,7 +59,7 @@ export const NewCommunity = ({ onClose, onSubmit }: NewCommunityProps) => {
 
   return (
     <div className="mb-5 rounded-xl bg-bgComponents p-5">
-      <h1 className="text-xl font-bold mb-5">Crear Nueva Comunidad</h1>
+      <p className="text-xl font-bold mb-5">Crear Nueva Comunidad</p>
       {submitError && (
         <p role="alert" className="mb-4 text-red-400">
           {submitError}

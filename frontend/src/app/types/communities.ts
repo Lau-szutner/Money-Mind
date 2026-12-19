@@ -50,6 +50,8 @@ export interface CommunitySideBarProps {
   loading: boolean;
   onCreatePost: () => void;
   onCreateCommunity: () => void;
+  isCreatePostActive?: boolean;
+  isCreateCommunityActive?: boolean;
 }
 
 export interface UserCommunity extends CommunityMembershipBasic {

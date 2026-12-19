@@ -7,9 +7,5 @@ export const metadata = {
 };
 
 export default function CommunityLayout({ children }: PropsWithChildren) {
-  return (
-    <CommunityLayoutShell>
-      {<div className="p-10">{children}</div>}
-    </CommunityLayoutShell>
-  );
+  return <CommunityLayoutShell>{<div>{children}</div>}</CommunityLayoutShell>;
 }

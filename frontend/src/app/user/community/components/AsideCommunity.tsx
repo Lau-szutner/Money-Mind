@@ -15,13 +15,30 @@ export const AsideCommunity = ({
   const [isExpanded, setIsExpanded] = useState(false);
 
   return (
-    <section className="h-fit rounded-md bg-bgComponents p-3">
-      <SectionHeading
-        title="Siguiendo"
-        expanded={isExpanded}
-        controlsId="community-list"
-        onToggle={() => setIsExpanded((expanded) => !expanded)}
-      />
+    <section className="h-fit">
+      <button
+        type="button"
+        aria-expanded={isExpanded}
+        aria-controls="community-list"
+        onClick={() => setIsExpanded((expanded) => !expanded)}
+        className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold uppercase tracking-wider text-gray-400 transition hover:bg-white/5 hover:text-gray-200 cursor-pointer"
+      >
+        <span>Comunidades</span>
+        <svg
+          className={`h-4 w-4 transition-transform duration-200 ${
+            isExpanded ? 'rotate-180' : ''
+          }`}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </button>
 
       <div
         className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out motion-reduce:transition-none ${

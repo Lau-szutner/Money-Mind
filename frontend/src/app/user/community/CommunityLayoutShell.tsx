@@ -201,6 +201,8 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
         setMobileMenuOpen(false);
         setNewCommunity((open) => !open);
       }}
+      isCreatePostActive={newPostOpen}
+      isCreateCommunityActive={newCommunity}
     />
   );
 
@@ -237,24 +239,30 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
           {communityConst}
         </DesktopSidebar>
 
-        <div
-          className={`min-w-0 flex-1 ${sidebarOpen ? 'md:pl-6' : 'md:pl-6'}`}
-        >
+        <div className="min-w-0 flex-1 py-4 md:p-8">
           {communitiesError && (
             <p role="alert" className="mb-4 text-red-400">
               {communitiesError}
             </p>
           )}
 
-          {newPostOpen && followedCommunities.length > 0 && (
-            <div className="mb-5 rounded-xl bg-bgComponents">
-              <NewPostModal
-                onClose={() => setNewPostOpen(false)}
-                onSubmit={handleCreatePost}
-                communities={followedCommunities}
-              />
-            </div>
-          )}
+          {newPostOpen &&
+            (followedCommunities.length > 0 ? (
+              <div className="mb-5 rounded-xl bg-bgComponents">
+                <NewPostModal
+                  onClose={() => setNewPostOpen(false)}
+                  onSubmit={handleCreatePost}
+                  communities={followedCommunities}
+                />
+              </div>
+            ) : (
+              !communitiesLoading &&
+              !communitiesError && (
+                <p className="mb-5 text-gray-300">
+                  Sigue una comunidad para poder publicar en ella.
+                </p>
+              )
+            ))}
 
           {newCommunity && (
             <NewCommunity
@@ -263,18 +271,11 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
             />
           )}
 
-          {newPostOpen &&
-            !communitiesLoading &&
-            !communitiesError &&
-            followedCommunities.length === 0 && (
-              <p className="mb-5 text-gray-300">
-                Sigue una comunidad para poder publicar en ella.
-              </p>
-            )}
-          <div>{children}</div>
+          {children}
         </div>
       </div>
 
+      {/* TODO: Mover a layout principal */}
       {showScrollTop && (
         <button
           type="button"
