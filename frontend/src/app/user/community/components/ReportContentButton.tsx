@@ -69,7 +69,7 @@ export const ReportContentButton = ({
         onClick={() => setOpen((current) => !current)}
         aria-expanded={open}
         aria-controls={formId}
-        className="rounded-lg bg-[#323232] px-3 py-2 text-sm text-gray-300 hover:text-white"
+        className="rounded-lg px-3 py-2 text-gray-300 hover:text-white text-caption"
       >
         Reportar
       </button>
@@ -83,7 +83,9 @@ export const ReportContentButton = ({
             <span>Motivo</span>
             <select
               value={reason}
-              onChange={(event) => setReason(event.target.value as ReportReason)}
+              onChange={(event) =>
+                setReason(event.target.value as ReportReason)
+              }
               className="w-full rounded bg-neutral-800 p-2 text-white"
             >
               {reasons.map((item) => (

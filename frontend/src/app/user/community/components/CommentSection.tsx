@@ -28,7 +28,7 @@ export const CommentSection = ({
   onClose,
 }: CommentSectionProps) => (
   <section className="mt-5 border-t border-neutral-700 pt-4">
-    <h3 className="mb-3 font-semibold">Comentarios</h3>
+    <h3 className="mb-3">Comentarios</h3>
     {loading ? (
       <p className="text-sm text-gray-400">Cargando comentarios...</p>
     ) : error ? (
