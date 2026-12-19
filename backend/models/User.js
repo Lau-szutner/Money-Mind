@@ -25,6 +25,14 @@ const User = sequelize.define(
       type: DataTypes.STRING(255),
       allowNull: false,
     },
+    passwordResetTokenHash: {
+      type: DataTypes.STRING(64),
+      allowNull: true,
+    },
+    passwordResetExpires: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
     register_date: {
       type: DataTypes.DATE,
       allowNull: false,

@@ -66,7 +66,7 @@ export default function CoursesPage() {
       <section className="w-full text-white grid gap-10">
         <ul className="flex justify-end  gap-6 text-sm font-medium px-4 ">
           <li className="bg-greenIn cursor-pointer px-8 py-3 rounded-md transition duration-150 ">
-            <Link href="/user/courses/creators/studio">Studio</Link>
+            <Link href="/user/courses/creators/studio">Estudio de cursos</Link>
           </li>
           <li className="bg-greenIn cursor-pointer px-8 py-3 rounded-md transition duration-150">
             <Link href="/user/courses/favorites">Favoritos</Link>

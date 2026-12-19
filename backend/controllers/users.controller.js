@@ -1,9 +1,12 @@
 import User from '../models/User.js'; // Importa el modelo de Sequelize para 'User'
 import bcrypt from 'bcrypt';
+import crypto from 'crypto';
+import { Op } from 'sequelize';
 
 // controllers/authController.js
 import { DoLogin } from '../models/DoLogin.js';
 import { generateToken } from '../config/jwtUtils.js';
+import { sendPasswordResetEmail } from '../services/passwordResetMailer.js';
 
 const createUser = async (req, res) => {
   const { email, name, password } = req.body;
@@ -40,30 +43,6 @@ const createUser = async (req, res) => {
   }
 };
 
-const getUser = async (req, res) => {
-  const { id } = req.params; // Obtén el ID de los parámetros de la URL
-
-  try {
-    // Buscar el usuario por su ID
-    const user = await User.findByPk(id, {
-      attributes: ['id', 'name', 'email', 'register_date'],
-    });
-
-    if (!user) {
-      // Si no se encuentra el usuario, responde con un error
-      return res.status(404).json({ error: 'Usuario no encontrado' });
-    }
-
-    // Si se encuentra el usuario, lo retornamos
-    res.status(200).json(user);
-  } catch (error) {
-    // Manejo de errores
-    res
-      .status(500)
-      .json({ error: 'Error al obtener usuario', message: error.message });
-  }
-};
-
 const getCurrentUser = async (req, res) => {
   try {
     const user = await User.findByPk(req.userId, {
@@ -82,24 +61,11 @@ const getCurrentUser = async (req, res) => {
   }
 };
 
-const getUsers = async (req, res) => {
-  try {
-    const users = await User.findAll({
-      attributes: ['id', 'name', 'email', 'register_date'],
-    });
-    res.status(200).json(users);
-  } catch (error) {
-    res
-      .status(404)
-      .json({ error: 'No se encontro usuarios', message: error.message });
-  }
-};
-
 const doLogin = async (req, res) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
-    return res.status(400).json({ error: 'Missing required fields' });
+    return res.status(400).json({ error: 'Faltan campos requeridos' });
   }
 
   try {
@@ -108,7 +74,7 @@ const doLogin = async (req, res) => {
     const token = generateToken(user);
 
     return res.status(200).json({
-      message: 'Login successful',
+      message: 'Inicio de sesión exitoso',
       token,
       user: {
         id: user.id,
@@ -117,15 +83,104 @@ const doLogin = async (req, res) => {
       },
     });
   } catch (error) {
-    if (
-      error.message === 'User not found' ||
-      error.message === 'Incorrect password'
-    ) {
-      return res.status(401).json({ error: error.message });
+    if (error.message === 'User not found') {
+      return res.status(401).json({ error: 'No se encontró el usuario' });
+    }
+    if (error.message === 'Incorrect password') {
+      return res.status(401).json({ error: 'La contraseña es incorrecta' });
     }
 
     return res.status(500).json({ error: error.message });
   }
 };
 
-export { createUser, getUser, getCurrentUser, getUsers, doLogin };
+const forgotPassword = async (req, res) => {
+  const email = String(req.body.email || '')
+    .trim()
+    .toLowerCase();
+
+  if (!email) {
+    return res.status(400).json({ error: 'Ingresá tu correo electrónico' });
+  }
+
+  try {
+    const user = await User.findOne({ where: { email } });
+
+    if (user) {
+      const token = crypto.randomBytes(32).toString('hex');
+      const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+
+      await user.update({
+        passwordResetTokenHash: tokenHash,
+        passwordResetExpires: new Date(Date.now() + 30 * 60 * 1000),
+      });
+
+      const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:3000')
+        .replace(/\/+$/, '')
+        .replace(/\/login$/, '');
+      const resetUrl = `${frontendUrl}/reset-password?token=${token}`;
+      await sendPasswordResetEmail({ to: user.email, resetUrl });
+    }
+
+    return res.status(200).json({
+      message:
+        'Si el correo existe, recibirás un enlace para restablecer tu contraseña.',
+    });
+  } catch (error) {
+    console.error('Error al solicitar restablecimiento:', error);
+    return res.status(500).json({
+      error: 'No se pudo procesar la solicitud',
+    });
+  }
+};
+
+const resetPassword = async (req, res) => {
+  const token = String(req.body.token || '').trim();
+  const password = String(req.body.password || '');
+
+  if (!token) {
+    return res
+      .status(400)
+      .json({ error: 'El enlace de restablecimiento no es válido' });
+  }
+
+  if (password.length < 8) {
+    return res.status(400).json({
+      error: 'La contraseña debe tener al menos 8 caracteres',
+    });
+  }
+
+  try {
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+    const user = await User.findOne({
+      where: {
+        passwordResetTokenHash: tokenHash,
+        passwordResetExpires: { [Op.gt]: new Date() },
+      },
+    });
+
+    if (!user) {
+      return res.status(400).json({
+        error: 'El enlace venció o ya fue utilizado',
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    await user.update({
+      password: hashedPassword,
+      passwordResetTokenHash: null,
+      passwordResetExpires: null,
+    });
+
+    return res.status(200).json({
+      message: 'Contraseña actualizada correctamente',
+    });
+  } catch (error) {
+    console.error('Error al restablecer contraseña:', error);
+    return res.status(500).json({
+      error: 'No se pudo restablecer la contraseña',
+    });
+  }
+};
+
+export { createUser, getCurrentUser, doLogin, forgotPassword, resetPassword };

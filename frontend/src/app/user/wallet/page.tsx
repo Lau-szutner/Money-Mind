@@ -21,6 +21,7 @@ type Transaction = {
   type: 'income' | 'expense';
   amount: string;
   title: string;
+  isGoalContribution?: boolean;
   [key: string]: any; // Extra props permitidas
 };
 
@@ -39,8 +40,17 @@ export default function Wallet() {
   const [spends, setSpends] = useState(0);
   const [balance, setBalance] = useState(0);
 
+  const monthlyGoalContributions = transactions.reduce(
+    (total, transaction) =>
+      total + (transaction.isGoalContribution ? Number(transaction.amount) : 0),
+    0,
+  );
+
   const [selectedMonth, setSelectedMonth] = useState<string>(() => {
-    return Cookies.get('selectedMonth') || '';
+    const savedMonth = Cookies.get('selectedMonth');
+    if (savedMonth) return savedMonth;
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   });
 
   const router = useRouter();
@@ -107,7 +117,9 @@ export default function Wallet() {
           0,
         );
 
-        const expenses = data.filter((item) => item.type === 'expense');
+        const expenses = data.filter(
+          (item) => item.type === 'expense' && !item.isGoalContribution,
+        );
         const totalSpends = expenses.reduce(
           (acc, item) => acc + parseFloat(item.amount),
           0,
@@ -124,6 +136,12 @@ export default function Wallet() {
     },
     [user.token],
   );
+
+  const refreshSelectedMonth = useCallback(() => {
+    if (!selectedMonth) return;
+    const [yearStr, monthStr] = selectedMonth.split('-');
+    fetchTransactions(Number(yearStr), Number(monthStr));
+  }, [fetchTransactions, selectedMonth]);
 
   // Cuando auth está listo y hay mes seleccionado, llamo fetch
   useEffect(() => {
@@ -144,7 +162,7 @@ export default function Wallet() {
   if (loading) {
     return (
       <div className="h-full w-full grid place-items-center">
-        <div>Loading...</div>
+        <div>Cargando...</div>
       </div>
     );
   }
@@ -157,32 +175,28 @@ export default function Wallet() {
             <Balance
               income={income}
               spends={spends}
-              balance={formatNumber(balance)}
+              monthlyGoalContributions={formatNumber(monthlyGoalContributions)}
+              availableBalance={formatNumber(
+                balance - monthlyGoalContributions,
+              )}
               onDateSelected={handleDateSelected}
-              onTransactionAdded={() => {
-                if (selectedMonth) {
-                  const [yearStr, monthStr] = selectedMonth.split('-');
-                  fetchTransactions(Number(yearStr), Number(monthStr));
-                }
-              }}
+              onTransactionAdded={refreshSelectedMonth}
               month={selectedMonth}
             />
             <TransactionsList
               transactions={transactions}
               token={user.token || ''}
-              refreshTransactions={() => {
-                if (selectedMonth) {
-                  const [yearStr, monthStr] = selectedMonth.split('-');
-                  fetchTransactions(Number(yearStr), Number(monthStr));
-                }
-              }}
+              refreshTransactions={refreshSelectedMonth}
             />
           </div>
           <div className="grid gap-5 h-fit">
-            <TransactionsPie transactions={transactions} totalIncome={income} />
-            {/* <Tracker transactions={transactions} /> */}
+            <TransactionsPie transactions={transactions} />
+            <Tracker transactions={transactions} />
           </div>
-          {/* <Goals /> */}
+          <Goals
+            month={selectedMonth}
+            onTransactionsChanged={refreshSelectedMonth}
+          />
         </div>
       </div>
     </div>

@@ -25,7 +25,7 @@ export default function Home() {
               src="/banner.png"
               width={1000}
               height={100}
-              alt="Money mind logo"
+              alt="Logotipo de MoneyMind"
               className="object-contain h-full w-full"
             />
           </div>
@@ -39,7 +39,7 @@ export default function Home() {
 
           <div className="grid md:grid-cols-3 gap-8">
             {/* Educación */}
-            <div className="bg-bgComponents rounded-xl p-6 border border-neutral-800 space-y-3">
+            <div className="bg-bgComponents rounded-xl p-6 border border-neutral-800 space-y-3 transition-colors duration-300 ease-in-out hover:border-greenIn">
               <h3 className="text-xl font-bold text-greenIn">Educación</h3>
               <p className="text-sm text-gray-400">
                 Accedé a cursos sobre ahorro, inversión, criptomonedas, acciones
@@ -47,10 +47,10 @@ export default function Home() {
               </p>
             </div>
 
-            {/* Wallet */}
-            <div className="bg-bgComponents rounded-xl p-6 border border-neutral-800 space-y-3">
+            {/* Billetera */}
+            <div className="bg-bgComponents rounded-xl p-6 border border-neutral-800 space-y-3 transition-colors duration-300 ease-in-out hover:border-greenIn">
               <h3 className="text-xl font-bold text-greenIn">
-                Wallet inteligente
+                Billetera inteligente
               </h3>
               <p className="text-sm text-gray-400">
                 Cargá tu sueldo, registrá tus gastos y visualizá tus finanzas.
@@ -60,7 +60,7 @@ export default function Home() {
             </div>
 
             {/* Comunidad */}
-            <div className="bg-bgComponents rounded-xl p-6 border border-neutral-800 space-y-3">
+            <div className="bg-bgComponents rounded-xl p-6 border border-neutral-800 space-y-3 transition-colors duration-300 ease-in-out hover:border-greenIn">
               <h3 className="text-xl font-bold text-greenIn">Comunidad</h3>
               <p className="text-sm text-gray-400">
                 Compartí experiencias, hacé preguntas, publicá tips de ahorro o
@@ -71,7 +71,7 @@ export default function Home() {
         </section>
 
         {/* CTA final */}
-        <section className="text-center space-y-4 flex flex-col items-center">
+        <section className="text-center space-y-4 flex flex-col items-center duration-300 ease-in-out">
           <h2 className="text-3xl font-semibold ">
             Empieza tu camino financiero con propósito
           </h2>

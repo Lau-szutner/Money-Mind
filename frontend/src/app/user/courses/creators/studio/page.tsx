@@ -24,6 +24,11 @@ interface Course {
   status: string;
 }
 
+const courseStatusLabels: Record<string, string> = {
+  published: 'Publicado',
+  draft: 'Borrador',
+};
+
 export default function Studio() {
   const { isAuthenticated, status } = useAuthContext();
   const [formData, setFormData] = useState({
@@ -165,7 +170,9 @@ export default function Studio() {
   if (!isAuthenticated) {
     return (
       <main className="min-h-screen p-8 bg-neutral-950 text-white">
-        <h1 className="text-3xl font-bold mb-6 text-center">Studio</h1>
+        <h1 className="text-3xl font-bold mb-6 text-center">
+          Estudio de cursos
+        </h1>
         <p className="text-center text-neutral-300">
           Debes iniciar sesión para crear o administrar tus cursos.
         </p>
@@ -175,7 +182,7 @@ export default function Studio() {
 
   return (
     <main className="min-h-screen p-8 bg-neutral-950 text-white">
-      <h1 className="text-3xl font-bold mb-6 text-center">Studio</h1>
+      <h1 className="text-3xl font-bold mb-6 text-center">Estudio de cursos</h1>
 
       <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
         <section className="rounded-3xl border border-neutral-800 bg-neutral-900 p-8 shadow-xl shadow-black/20">
@@ -253,7 +260,7 @@ export default function Studio() {
             </div>
 
             <label className="flex flex-col gap-2 text-sm text-neutral-300">
-              Topics (separados por coma)
+              Temas (separados por coma)
               <input
                 value={formData.topics}
                 onChange={(e) => handleChange('topics', e.target.value)}
@@ -361,7 +368,9 @@ export default function Studio() {
                         ? 'Gratis'
                         : `Precio: ${course.price} ${course.currency}`}
                     </span>
-                    <span>{course.status}</span>
+                    <span>
+                      {courseStatusLabels[course.status] ?? 'Sin estado'}
+                    </span>
                     <span>{course.topics.join(', ')}</span>
                   </div>
                 </article>

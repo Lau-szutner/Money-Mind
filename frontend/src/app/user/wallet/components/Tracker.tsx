@@ -137,7 +137,7 @@ export const Tracker = ({ transactions }: TrackerProps) => {
   return (
     <div className="relative z-10 bg-bgComponents rounded-lg text-2xl w-full flex flex-col p-5 h-fit">
       <div className="border-b flex justify-between items-center pb-3 mb-4">
-        <h3 className="font-bold text-3xl">Tracker</h3>
+        <h3 className="font-bold text-3xl">Evolución de gastos</h3>
       </div>
 
       {chartData.length === 0 ? (

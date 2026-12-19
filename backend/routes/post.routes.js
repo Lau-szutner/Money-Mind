@@ -3,11 +3,21 @@ import { authenticateToken } from '../middlewares/authenticateToken.js';
 import {
   getAllPosts,
   getFeedPosts,
-  getPostBySlug,
+  getCommunityPosts,
+  togglePostUpvote,
+  getPostComments,
+  createPostComment,
+  updatePostComment,
+  deletePostComment,
+  getCommunityPostById,
   createPost,
   updatePost,
   deletePost,
 } from '../controllers/post.controller.js';
+import {
+  createCommentReport,
+  createPostReport,
+} from '../controllers/communityModeration.controller.js';
 
 const router = express.Router();
 
@@ -19,11 +29,21 @@ const router = express.Router();
 router.get('/', getAllPosts);
 
 // 2. Obtener el feed personalizado (Posts de comunidades seguidas)
-// IMPORTANTE: Debe ir antes que /:slug para que no confunda "feed" con un slug
 router.get('/feed', authenticateToken, getFeedPosts);
+router.get(
+  '/community/:slug/post/:postId',
+  authenticateToken,
+  getCommunityPostById,
+);
 
-// 3. Obtener un post específico por su Slug (estilo Reddit)
-router.get('/:slug', getPostBySlug);
+router.get('/community/:slug', authenticateToken, getCommunityPosts);
+router.post('/comments/:id/report', authenticateToken, createCommentReport);
+router.post('/:id/upvote', authenticateToken, togglePostUpvote);
+router.post('/:id/report', authenticateToken, createPostReport);
+router.get('/:id/comments', authenticateToken, getPostComments);
+router.post('/:id/comments', authenticateToken, createPostComment);
+router.put('/comments/:commentId', authenticateToken, updatePostComment);
+router.delete('/comments/:commentId', authenticateToken, deletePostComment);
 
 /**
  * RUTAS DE ACCIÓN (POST, PUT, DELETE)

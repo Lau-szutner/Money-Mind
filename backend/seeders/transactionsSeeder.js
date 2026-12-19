@@ -1,17 +1,14 @@
 import { Transaction, User } from '../models/index.js';
 
-async function seedTransactions() {
-  try {
-    // 🔍 Buscar el usuario 'root' en la base de datos
-    const rootUser = await User.findOne({ where: { email: 'root@gmail.com' } });
-    const lautaroUser = await User.findOne({
-      where: { email: 'lautaroszutner@gmail.com' },
-    });
+export async function seedTransactions() {
+  const rootUser = await User.findOne({ where: { email: 'root@gmail.com' } });
+  const lautaroUser = await User.findOne({
+    where: { email: 'lautaroszutner@gmail.com' },
+  });
 
-    if (!rootUser) {
-      console.error('❌ No se encontró el usuario root.');
-      return;
-    }
+  if (!rootUser || !lautaroUser) {
+    throw new Error('No se encontraron los usuarios para crear transacciones.');
+  }
 
     function formatDate(dateString) {
       const date = new Date(dateString);
@@ -147,12 +144,19 @@ async function seedTransactions() {
       },
     ];
 
-    await Transaction.bulkCreate(transactions, { validate: true });
-
-    console.log('✔ Transacciones insertadas correctamente.');
-  } catch (error) {
-    console.error('❌ Error insertando transacciones:', error);
+  for (const transaction of transactions) {
+    await Transaction.findOrCreate({
+      where: {
+        title: transaction.title,
+        description: transaction.description,
+        date: transaction.date,
+        type: transaction.type,
+        amount: transaction.amount,
+        fk_user_id: transaction.fk_user_id,
+      },
+      defaults: transaction,
+    });
   }
-}
 
-seedTransactions();
+  console.log('✔ Transacciones insertadas o ya existentes.');
+}

@@ -92,7 +92,7 @@ export default async function CourseDetails({ params }: CourseDetailsProps) {
 
               <div className="rounded-md bg-neutral-900 p-6 text-sm text-neutral-300">
                 <p>
-                  Instructor:{' '}
+                  Docente:{' '}
                   <strong>
                     {course.instructor?.name ||
                       course.instructor?.email ||

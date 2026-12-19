@@ -1,155 +1,200 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-
 import { formatDate } from '@/app/utils/formatters';
-import { getFeedPosts, createPost } from '@/app/services/postsService';
-import { fetchCommunities } from '@/app/services/communityServices';
-import Post from '@/app/user/community/components/Post';
-import NewPostModal from './components/NewPostModal';
-import { PostType, CommunityBasic } from '@/app/types/types';
-import SearchBy from '@/app/components/SearchBy';
-import CommunitySideBar from '@/app/components/CommunitySideBar';
-
-interface CommunityType {
-  id: number;
-  name: string;
-  slug: string;
-  description: string;
-  image_url: string | null;
-}
+import { sortPostsByScore } from '@/app/utils/posts';
+import { getFeedPosts } from '@/app/services/postsService';
+import FeedPostCard from '@/app/user/community/components/FeedPostCard';
+import { PostType } from '@/app/types/communities';
+import { useCommunityLayout } from '@/app/user/community/CommunityLayoutContext';
+import { useAuthContext } from '@/context/AuthProvider';
 
 export default function Community() {
+  const {
+    communities,
+    memberships,
+    createdPost,
+    onCreatedPostHandled,
+    onCommunityUpdated,
+    onCommunityDeleted,
+  } = useCommunityLayout();
+  const { user } = useAuthContext();
+  const ownedCommunities = communities.filter(
+    (community) => community.owner_id === user?.id,
+  );
+
   const [loading, setLoading] = useState(true);
-  const [newPostOpen, setNewPostOpen] = useState(false);
+  const [feedError, setFeedError] = useState<string | null>(null);
+  const [feedRetry, setFeedRetry] = useState(0);
+  const [feedSort, setFeedSort] = useState<'recent' | 'popular'>('recent');
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
   const [posts, setPosts] = useState<PostType[]>([]);
-  const [communitiesData, setCommunitiesData] = useState<CommunityBasic[]>([]);
-  const [userName, setUserName] = useState<string | null>(null);
+  const followedCommunityIds = memberships
+    .filter((membership) => membership.status === 'active')
+    .map((membership) => membership.community_id)
+    .sort((a, b) => a - b);
+  const followedCommunityKey = followedCommunityIds.join(',');
 
   useEffect(() => {
+    let cancelled = false;
+
     const fetchPosts = async () => {
+      setLoading(true);
+      setFeedError(null);
       try {
-        const data = await getFeedPosts();
+        const data = await getFeedPosts(feedSort, 20, 0);
 
-        const userData = data[0].User.name;
+        const postsFormatted = data.map((post) => ({
+          id: post.id,
+          authorId: post.User.id,
+          user: post.User.name,
+          community: post.Community,
+          title: post.title,
+          body: post.body,
+          createdAt: post.createdAt ? formatDate(post.createdAt) : '00/00/0000',
+          voteScore: post.voteScore,
+          commentCount: post.commentCount,
+          userVote: post.userVote,
+        }));
 
-        setUserName(userData);
-
-        const postsFormatted = data.map(
-          (post: {
-            id: number;
-            User: { name: string };
-            Community: { id: number; name: string; slug: string };
-            title: string;
-            body: string;
-            createdAt: string;
-          }) => ({
-            id: post.id,
-            user: post.User.name,
-            community: post.Community,
-            title: post.title,
-            body: post.body,
-            createdAt: post.createdAt
-              ? formatDate(post.createdAt)
-              : '00/00/0000',
-          }),
-        );
-
-        setPosts(postsFormatted);
+        if (!cancelled) {
+          setPosts(
+            feedSort === 'popular'
+              ? postsFormatted
+              : sortPostsByScore(postsFormatted),
+          );
+          setHasMore(data.length === 20);
+        }
       } catch (error) {
-        console.error(error);
+        if (!cancelled) {
+          setFeedError(
+            error instanceof Error
+              ? error.message
+              : 'No se pudieron cargar las publicaciones',
+          );
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchPosts();
-  }, []);
-
-  useEffect(() => {
-    const loadCommunities = async () => {
-      try {
-        let comunidades = await fetchCommunities();
-
-        // for (const comunidad of comunidades) {
-        //   console.log(comunidad); // ← acá ya es el objeto
-        // }
-
-        setCommunitiesData(comunidades);
-      } catch (error) {
-        console.error(error);
-      }
+    return () => {
+      cancelled = true;
     };
+  }, [followedCommunityKey, feedRetry, feedSort]);
 
-    loadCommunities();
-  }, []);
-
-  const handleCreatePost = async (data: {
-    title: string;
-    body: string;
-    fk_community_id: number;
-    post_type: 'text' | 'link' | 'image' | 'video';
-    url?: string;
-  }) => {
+  const loadMore = async () => {
+    if (loadingMore || !hasMore) return;
+    setLoadingMore(true);
+    setFeedError(null);
     try {
-      const result = await createPost(data);
-
-      const selectedCommunity = communitiesData.find(
-        (c) => c.id === data.fk_community_id,
+      const data = await getFeedPosts(feedSort, 20, posts.length);
+      const formatted = data.map((post) => ({
+        id: post.id,
+        authorId: post.User.id,
+        user: post.User.name,
+        community: post.Community,
+        title: post.title,
+        body: post.body,
+        createdAt: post.createdAt ? formatDate(post.createdAt) : '00/00/0000',
+        voteScore: post.voteScore,
+        commentCount: post.commentCount,
+        userVote: post.userVote,
+      }));
+      setPosts((current) => [
+        ...current,
+        ...formatted.filter(
+          (nextPost) => !current.some((post) => post.id === nextPost.id),
+        ),
+      ]);
+      setHasMore(data.length === 20);
+    } catch (error) {
+      setFeedError(
+        error instanceof Error
+          ? error.message
+          : 'No se pudieron cargar más publicaciones',
       );
-
-      const newPost: PostType = {
-        id: result.post.id,
-        user: userName || 'Usuario',
-        community: selectedCommunity || {
-          id: data.fk_community_id,
-          name: 'Comunidad',
-          slug: '',
-        },
-        title: data.title,
-        body: data.body,
-        createdAt: formatDate(new Date()),
-      };
-
-      setPosts([newPost, ...posts]);
-    } catch (error: any) {
-      alert('Error en la conexión: ' + error.message);
+    } finally {
+      setLoadingMore(false);
     }
   };
 
+  useEffect(() => {
+    if (!createdPost) return;
+    setPosts((current) =>
+      sortPostsByScore([
+        createdPost,
+        ...current.filter((post) => post.id !== createdPost.id),
+      ]),
+    );
+    onCreatedPostHandled();
+  }, [createdPost, onCreatedPostHandled]);
+
   return (
-    <main className="grid place-items-center w-full p-5 gap-5">
-      <div className="w-full gap-5 grid grid-cols-[1fr_1fr]">
-        <SearchBy />
-        <button
-          className="rounded-md p-5 w-fit  font-light bg-bgComponents transition hover:bg-green-600 focus:ring-2 focus:ring-greenIn"
-          onClick={() => setNewPostOpen((prev) => !prev)}
-          aria-label="New post"
+    <main className="min-w-0 rounded-xl bg-bgComponents p-5">
+      <div className="mb-4">
+        <select
+          value={feedSort}
+          onChange={(event) =>
+            setFeedSort(event.target.value as 'recent' | 'popular')
+          }
+          className="rounded-md border border-neutral-700 bg-neutral-900 px-5 py-2"
+          aria-label="Ordenar publicaciones"
         >
-          New post
-        </button>
+          <option value="recent">Recientes</option>
+          <option value="popular">Populares</option>
+        </select>
       </div>
-      <section className="text-white w-full grid  gap-8 grid-cols-[300px_1fr_300px]">
-        <CommunitySideBar communities={communitiesData} />
-
-        <div className="p-5 bg-bgComponents rounded-xl">
-          {newPostOpen && (
-            <NewPostModal
-              onClose={() => setNewPostOpen(false)}
-              onSubmit={handleCreatePost}
-              communities={communitiesData}
-            />
-          )}
-
-          {loading ? (
-            <p>Cargando posteos...</p>
-          ) : posts.length === 0 ? (
-            <p>No hay ningun posteo aún.</p>
-          ) : (
-            posts.map((post) => <Post key={post.id} {...post} />)
-          )}
+      {loading ? (
+        <p>Cargando posteos...</p>
+      ) : feedError ? (
+        <div className="space-y-2 py-4">
+          <p role="alert" className="text-red-400">
+            {feedError}
+          </p>
+          <button
+            type="button"
+            onClick={() => setFeedRetry((current) => current + 1)}
+            className="rounded-md bg-greenIn px-4 py-2 font-semibold text-black hover:opacity-90"
+          >
+            Reintentar
+          </button>
         </div>
-      </section>
+      ) : posts.length === 0 ? (
+        <p>No hay publicaciones en las comunidades que sigues todavía.</p>
+      ) : (
+        <>
+          {posts.map((post) => (
+            <FeedPostCard
+              key={post.id}
+              post={post}
+              onVoteChange={(postId, voteScore, userVote) =>
+                setPosts((current) =>
+                  sortPostsByScore(
+                    current.map((item) =>
+                      item.id === postId
+                        ? { ...item, voteScore, userVote }
+                        : item,
+                    ),
+                  ),
+                )
+              }
+            />
+          ))}
+          {hasMore && (
+            <button
+              type="button"
+              onClick={() => void loadMore()}
+              disabled={loadingMore}
+              className="mt-4 w-full rounded-md border border-neutral-700 px-4 py-2 text-sm hover:bg-neutral-800 disabled:opacity-50"
+            >
+              {loadingMore ? 'Cargando...' : 'Cargar más'}
+            </button>
+          )}
+        </>
+      )}
     </main>
   );
 }

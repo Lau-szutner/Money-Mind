@@ -1,26 +1,23 @@
 import { Course, User } from '../models/index.js';
 
-async function coursesSeeder() {
-  try {
-    // Obtenemos instructores existentes para no hardcodear IDs a ciegas.
-    // Ajusta el criterio de búsqueda según cómo identifiques instructores en tu tabla de usuarios.
-    const root = await User.findOne({
-      where: { email: 'root@gmail.com' },
-    });
-    const lautaro = await User.findOne({
-      where: { email: 'lautaroszutner@gmail.com' },
-    });
-    const admin = await User.findOne({
-      where: { email: 'admin@gmail.com' },
-    });
+export async function seedCourses() {
+  const root = await User.findOne({
+    where: { email: 'root@gmail.com' },
+  });
+  const lautaro = await User.findOne({
+    where: { email: 'lautaroszutner@gmail.com' },
+  });
+  const admin = await User.findOne({
+    where: { email: 'admin@gmail.com' },
+  });
 
-    if (!root || !lautaro || !admin) {
-      throw new Error(
-        'Faltan instructores en la base de datos. Ejecuta el seeder de usuarios primero.',
-      );
-    }
+  if (!root || !lautaro || !admin) {
+    throw new Error(
+      'Faltan instructores en la base de datos. Ejecuta el seeder unificado.',
+    );
+  }
 
-    await Course.bulkCreate([
+  const courses = [
       {
         title: 'Presupuesto Mensual',
         slug: 'presupuesto-mensual',
@@ -74,12 +71,14 @@ async function coursesSeeder() {
         status: 'published',
         publishedAt: new Date(),
       },
-    ]);
+  ];
 
-    console.log('✔ Cursos insertados correctamente');
-  } catch (error) {
-    console.error('❌ Error insertando cursos:', error);
+  for (const course of courses) {
+    await Course.findOrCreate({
+      where: { slug: course.slug },
+      defaults: course,
+    });
   }
-}
 
-coursesSeeder();
+  console.log('✔ Cursos insertados o ya existentes.');
+}

@@ -9,9 +9,14 @@ const categorySpendData = [
   'Tecnología',
   'Impuestos',
   'Comida',
-  ,
 ];
 
 const categoryIncomeData = ['Salario', 'Freelance', 'Bono'];
 
-export { categoryIncomeData, categorySpendData };
+const categoryLabels = {
+  Freelance: 'Trabajo independiente',
+};
+
+const getCategoryLabel = (category) => categoryLabels[category] || category;
+
+export { categoryIncomeData, categorySpendData, getCategoryLabel };

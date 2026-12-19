@@ -126,6 +126,16 @@ components:
           type: integer
           readOnly: true
           example: 5
+        voteScore:
+          type: integer
+          readOnly: true
+        commentCount:
+          type: integer
+          readOnly: true
+        userVote:
+          type: string
+          nullable: true
+          enum: [up, down, null]
         fk_user_id:
           type: integer
           readOnly: true
@@ -145,6 +155,26 @@ components:
           $ref: '#/components/schemas/User'
         Community:
           $ref: '#/components/schemas/Community'
+
+    PostComment:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        body:
+          type: string
+          maxLength: 2000
+        parent_comment_id:
+          type: integer
+          nullable: true
+          description: ID del comentario al que responde
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+        User:
+          $ref: '#/components/schemas/User'
 
     PostCreate:
       type: object
@@ -170,6 +200,8 @@ components:
       properties:
         title:
           type: string
+          minLength: 1
+          maxLength: 300
         body:
           type: string
     Course:
@@ -353,7 +385,12 @@ components:
           format: date-time
           readOnly: true
         User:
-          $ref: '#/components/schemas/User'
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
 
 paths:
   /auth/:
@@ -394,49 +431,6 @@ paths:
           description: Datos inválidos o correo ya registrado
         '500':
           description: Error interno del servidor
-
-    get:
-      summary: Obtener todos los usuarios
-      tags:
-        - Usuarios
-      responses:
-        '200':
-          description: Lista de usuarios obtenida con éxito
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/User'
-        '404':
-          description: No se encontraron usuarios
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  /auth/{id}:
-    get:
-      summary: Obtener un usuario por ID
-      tags:
-        - Usuarios
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        '200':
-          description: Usuario encontrado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/User'
-        '404':
-          description: Usuario no encontrado
-        '500':
-          description: Error del servidor
 
   /auth/login:
     post:
@@ -657,17 +651,129 @@ paths:
         401:
           description: No autorizado
 
-  /posts/{slug}:
+  /posts/community/{slug}:
     parameters:
       - name: slug
         in: path
         required: true
         schema:
           type: string
-        description: Slug amigable del post
+        description: Slug de la comunidad
     get:
-      summary: Obtener un post por su Slug
+      summary: Obtener publicaciones de una comunidad
+      description: Las comunidades públicas pueden leerse sin ser miembro; las privadas requieren membresía activa.
       tags: [Posts]
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: Publicaciones de la comunidad
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Post'
+        403:
+          description: Acceso denegado a comunidad privada
+        404:
+          description: Comunidad no encontrada
+
+  /posts/{id}/upvote:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      summary: Alternar upvote en una publicación
+      tags: [Posts]
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: Voto actualizado
+        403:
+          description: Sin acceso a una publicación privada
+        404:
+          description: Publicación no encontrada
+
+  /posts/{id}/comments:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      summary: Listar comentarios de una publicación
+      tags: [Posts]
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: Comentarios ordenados por fecha
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PostComment'
+        403:
+          description: Sin acceso a una publicación privada
+        404:
+          description: Publicación no encontrada
+    post:
+      summary: Comentar una publicación
+      tags: [Posts]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body:
+                  type: string
+                  minLength: 1
+                  maxLength: 2000
+                parentCommentId:
+                  type: integer
+                  nullable: true
+                  description: ID del comentario al que responde
+      responses:
+        201:
+          description: Comentario creado
+        400:
+          description: Comentario inválido
+        403:
+          description: Sin acceso a una publicación privada
+        404:
+          description: Publicación no encontrada
+
+  /posts/community/{slug}/post/{postId}:
+    parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Slug de la comunidad
+      - name: postId
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID numérico del post
+    get:
+      summary: Obtener un post específico de una comunidad
+      tags: [Posts]
+      security:
+        - bearerAuth: []
       responses:
         200:
           description: Detalle del post
@@ -675,8 +781,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Post'
+        400:
+          description: ID de post inválido
+        403:
+          description: Acceso denegado a comunidad privada
         404:
-          description: Post no encontrado
+          description: Comunidad o post no encontrado
 
   /posts/{id}:
     parameters:
@@ -700,6 +810,12 @@ paths:
       responses:
         200:
           description: Post actualizado
+        400:
+          description: ID o contenido inválido
+        403:
+          description: Solo el autor puede editar el post
+        404:
+          description: Post no encontrado
     delete:
       summary: Eliminar un post
       tags: [Posts]
@@ -708,6 +824,12 @@ paths:
       responses:
         200:
           description: Post eliminado (soft delete)
+        400:
+          description: ID inválido
+        403:
+          description: Solo el autor puede eliminar el post
+        404:
+          description: Post no encontrado
 
   /courses:
     get:
@@ -829,8 +951,30 @@ paths:
                       $ref: '#/components/schemas/UserCommunity'
                     Community:
                       $ref: '#/components/schemas/Community'
-        404:
-          description: No se encontraron comunidades para este usuario
+        500:
+          description: Error interno del servidor
+
+  /communities/memberships/me:
+    get:
+      summary: Obtener estados de membresía del usuario autenticado
+      tags: [Community]
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: Lista de comunidades seguidas, pendientes o bloqueadas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    community_id:
+                      type: integer
+                    status:
+                      type: string
+                      enum: [active, pending, banned]
         500:
           description: Error interno del servidor
 
@@ -916,9 +1060,13 @@ paths:
         - bearerAuth: []
       responses:
         201:
-          description: Solicitud enviada
-        400:
-          description: Ya eres miembro
+          description: Membresía creada o solicitud enviada
+        200:
+          description: Solicitud privada ya pendiente
+        403:
+          description: No puedes unirte a esta comunidad
+        409:
+          description: Ya sigues esta comunidad
         404:
           description: Comunidad no encontrada
         500:
@@ -971,6 +1119,8 @@ paths:
           description: Comunidad no encontrada
         500:
           description: Error interno del servidor
+
+  /communities/{id}/members:
     parameters:
       - name: id
         in: path

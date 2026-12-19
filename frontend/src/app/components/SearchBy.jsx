@@ -6,7 +6,7 @@ const SearchBy = () => {
       <div className="h-fit w-full p-5 bg-bgComponents rounded-xl">
         <input
           type="text"
-          placeholder="Search on MoneyMind"
+          placeholder="Buscar en MoneyMind"
           className="bg-bgComponents placeholder-white text-heading-sm"
         />
       </div>

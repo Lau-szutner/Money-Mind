@@ -2,11 +2,13 @@
 
 import React, { ChangeEvent, useState, useEffect } from 'react';
 import { NewTransaction } from './NewTransaction';
+import { formatNumber } from '@/app/utils/formatters';
 
 type BalanceProps = {
   income: number;
   spends: number;
-  balance: string;
+  monthlyGoalContributions: string;
+  availableBalance: string;
   onDateSelected: (year: number, month: number) => void;
   onTransactionAdded: () => void;
   month: string; // recibe el mes en formato "YYYY-MM"
@@ -14,11 +16,12 @@ type BalanceProps = {
 
 export const Balance = ({
   income,
-  balance,
   spends,
   onDateSelected,
   onTransactionAdded,
   month,
+  monthlyGoalContributions,
+  availableBalance,
 }: BalanceProps) => {
   const [newSpend, setNewSpend] = useState<boolean>(false);
   const [newIncome, setNewIncome] = useState<boolean>(false);
@@ -83,7 +86,9 @@ export const Balance = ({
       className="component-container
     w-full flex flex-col p-5 h-fit"
     >
-      <h2 className="font-bold text-heading-lg border-b-2">Billetera</h2>
+      <h2 className="border-b-2 text-2xl font-bold sm:text-heading-lg">
+        Billetera
+      </h2>
       <div className="grid w-full gap-5 ">
         <div className="w-full flex justify-between bg-black rounded-md items-center h-fit p-5 mt-5">
           <p className="text-body">
@@ -110,8 +115,16 @@ export const Balance = ({
         </div>
 
         <div className="w-full flex justify-between border-b border-b-white h-fit text-body">
-          <p>Saldo:</p>
-          <p className="text-white font-medium">{balance}</p>
+          <p>Ingresos del mes:</p>
+          <p className="text-white font-medium">{formatNumber(income)}</p>
+        </div>
+        <div className="w-full flex justify-between border-b border-b-white h-fit text-body">
+          <p>Aportes a metas:</p>
+          <p className="text-white font-medium">{monthlyGoalContributions}</p>
+        </div>
+        <div className="w-full flex justify-between h-fit text-body font-semibold">
+          <p>Disponible del mes:</p>
+          <p className="text-white">{availableBalance}</p>
         </div>
 
         {/* <div className="w-full flex justify-between border-b border-b-whiteText h-fit">
@@ -126,16 +139,24 @@ export const Balance = ({
 
         <div className="flex justify-between flex-col lg:flex-row gap-5">
           <button
-            className="bg-greenIn rounded w-full shadow-custom text-4xl"
+            type="button"
+            aria-label="Agregar un ingreso"
+            className="flex min-h-14 w-full flex-col items-center justify-center gap-0.5 rounded bg-greenIn shadow-custom focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             onClick={handleNewIncome}
           >
-            +
+            <span aria-hidden="true" className="text-2xl leading-none">
+              +
+            </span>
           </button>
           <button
-            className="bg-redSpend rounded w-full text-4xl shadow-custom"
+            type="button"
+            aria-label="Agregar un gasto"
+            className="flex min-h-14 w-full flex-col items-center justify-center gap-0.5 rounded bg-redSpend shadow-custom focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             onClick={handleAddSpend}
           >
-            -
+            <span aria-hidden="true" className="text-2xl leading-none">
+              −
+            </span>
           </button>
         </div>
       </div>

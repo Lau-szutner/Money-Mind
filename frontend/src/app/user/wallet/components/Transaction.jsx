@@ -1,6 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { categorySpendData, categoryIncomeData } from '@/app/utils/categories';
+import {
+  categorySpendData,
+  categoryIncomeData,
+  getCategoryLabel,
+} from '@/app/utils/categories';
 import { formatNumber, formatShortDate } from '@/app/utils/formatters';
+const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
 export const Transaction = ({
   title,
@@ -12,9 +17,11 @@ export const Transaction = ({
   amount,
   token,
   id,
+  isGoalContribution = false,
   onUpdate,
 }) => {
   const [edit, setEdit] = useState(false);
+  const [formError, setFormError] = useState('');
   const [transactionData, setTransactionData] = useState({
     title,
     description,
@@ -48,8 +55,9 @@ export const Transaction = ({
   };
 
   const handleDelete = async () => {
+    if (!window.confirm('¿Eliminar esta transacción?')) return;
     try {
-      const response = await fetch(`http://localhost:4000/transactions/${id}`, {
+      const response = await fetch(`${apiUrl}transactions/${id}`, {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
@@ -58,14 +66,15 @@ export const Transaction = ({
       });
 
       if (!response.ok) {
-        throw new Error('Error al enviar los datos');
+        const data = await response.json().catch(() => null);
+        throw new Error(data?.error || 'Error al eliminar la transacción');
       }
 
       const result = await response.json();
       onUpdate();
       console.log('Respuesta del servidor:', result);
     } catch (error) {
-      console.error('Error al enviar el formulario:', error);
+      setFormError(error.message);
     }
   };
 
@@ -73,12 +82,19 @@ export const Transaction = ({
     event.preventDefault(); // Evita el comportamiento por defecto del formulario
 
     if (!token) {
-      console.error('No se encontró el token');
+      setFormError('No se encontró una sesión activa');
+      return;
+    }
+    if (
+      !Number.isFinite(Number(transactionData.amount)) ||
+      Number(transactionData.amount) <= 0
+    ) {
+      setFormError('El monto debe ser mayor a 0');
       return;
     }
 
     try {
-      const response = await fetch(`http://localhost:4000/transactions/${id}`, {
+      const response = await fetch(`${apiUrl}transactions/${id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -88,13 +104,14 @@ export const Transaction = ({
       });
 
       if (!response.ok) {
-        throw new Error('Error al enviar los datos');
+        const data = await response.json().catch(() => null);
+        throw new Error(data?.error || 'Error al actualizar la transacción');
       }
       onUpdate();
       const result = await response.json();
       console.log('Respuesta del servidor:', result);
     } catch (error) {
-      console.error('Error al enviar el formulario:', error);
+      setFormError(error.message);
     }
   };
 
@@ -105,19 +122,32 @@ export const Transaction = ({
           edit ? 'rounded-t-lg' : 'rounded-lg'
         }`}
         onClick={() => {
-          setEdit(!edit);
+          if (!isGoalContribution) setEdit(!edit);
         }}
       >
-        <div className="flex justify-between w-full cursor-pointer text-black">
+        <div
+          className={`flex justify-between w-full text-black ${
+            isGoalContribution ? 'cursor-default' : 'cursor-pointer'
+          }`}
+        >
           <div className="flex">
-            <img
-              src={`/transactionIcons/${category}.svg`}
-              alt=""
-              className="w-10 mr-5"
-            />
+            {isGoalContribution ? (
+              <div
+                aria-hidden="true"
+                className="mr-5 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-purple-600 font-bold text-white"
+              >
+                M
+              </div>
+            ) : (
+              <img
+                src={`/transactionIcons/${category}.svg`}
+                alt=""
+                className="w-10 mr-5 hidden md:block"
+              />
+            )}
             <div>
               <p className="font-bold">{title}</p>
-              <p>{category}</p>
+              <p>{getCategoryLabel(category)}</p>
             </div>
           </div>
           <div className={`flex flex-col items-end`}>
@@ -136,19 +166,24 @@ export const Transaction = ({
         </div>
       </div>
 
-      {edit ? (
+      {edit && !isGoalContribution ? (
         <form
           className="w-full flex flex-col gap-2 h-full p-5 bg-[#323232] rounded-b-lg"
           onSubmit={handleUpdate}
         >
+          {formError && (
+            <p className="rounded border border-red-300 bg-red-50 p-2 text-center text-red-700">
+              {formError}
+            </p>
+          )}
           <label htmlFor="title">
             <input
               type="text"
               name="title"
-              placeholder="Title"
+              placeholder="Título"
               value={transactionData.title}
               onChange={handleChange}
-              className="p-2 border rounded text-black w-full"
+              className="p-2 border rounded text-black w-full bg-foreground"
             />
           </label>
           <textarea
@@ -159,7 +194,7 @@ export const Transaction = ({
               e.target.style.height = 'auto'; // reset
               e.target.style.height = `${e.target.scrollHeight}px`; // ajusta al contenido
             }}
-            className="p-2 border rounded text-black w-full min-h-[80px] overflow-hidden"
+            className="p-2 border rounded text-black w-full min-h-20 bg-foreground overflow-hidden"
           />
 
           <label htmlFor="category" className="w-full">
@@ -168,17 +203,17 @@ export const Transaction = ({
               name="category"
               value={transactionData.category}
               onChange={handleChange}
-              className="w-full h-10 text-black"
+              className="w-full h-10 text-black bg-foreground"
             >
               {type === 'income'
                 ? categoryIncomeData.map((category, index) => (
                     <option value={category} key={index}>
-                      {category}
+                      {getCategoryLabel(category)}
                     </option>
                   ))
                 : categorySpendData.map((category, index) => (
                     <option value={category} key={index}>
-                      {category}
+                      {getCategoryLabel(category)}
                     </option>
                   ))}
             </select>
@@ -187,8 +222,8 @@ export const Transaction = ({
           <label htmlFor="date">
             <input
               type="date"
-              className="p-2 border rounded text-black w-full"
-              placeholder="date"
+              className="p-2 border rounded text-black w-full bg-foreground"
+              placeholder="Fecha"
               name="date"
               value={transactionData.date}
               onChange={handleChange}
@@ -200,7 +235,7 @@ export const Transaction = ({
             name="amount"
             value={transactionData.amount}
             onChange={handleChange}
-            className="p-2 border rounded text-black"
+            className="p-2 border rounded text-black bg-foreground"
           />
           <button type="submit" className="bg-green-500 rounded-md py-1 w-full">
             Guardar
@@ -211,7 +246,7 @@ export const Transaction = ({
             className="bg-redSpend rounded-md py-1 w-full"
             onClick={handleDelete}
           >
-            Eliminar gasto
+            Eliminar transacción
           </button>
         </form>
       ) : (

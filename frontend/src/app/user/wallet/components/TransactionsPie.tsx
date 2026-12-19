@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import { formatNumber } from '@/app/utils/formatters';
+import { getCategoryLabel } from '@/app/utils/categories';
 import {
   PieChart,
   Pie,
@@ -23,7 +24,6 @@ type Transaction = {
 // type main componente, receiving transaction array as prop
 type TransactionsPieProps = {
   transactions: Transaction[];
-  totalIncome: number;
 };
 
 type Coordinate = {
@@ -58,6 +58,7 @@ const colorByCategory: Record<string, string> = {
   Tecnología: '#06B6D4',
   Impuestos: '#EF4444',
   Comida: '#F97316',
+  Metas: '#A855F7',
   Bono: '#84CC16',
 };
 
@@ -102,7 +103,7 @@ const renderActiveShape = ({
   return (
     <g>
       <text x={cx} y={cy} dy={8} textAnchor="middle" fill={fill}>
-        {payload.category}
+        {getCategoryLabel(payload.category)}
       </text>
       <Sector
         cx={cx}
@@ -149,10 +150,7 @@ const renderActiveShape = ({
   );
 };
 
-export const TransactionsPie = ({
-  transactions,
-  totalIncome,
-}: TransactionsPieProps) => {
+export const TransactionsPie = ({ transactions }: TransactionsPieProps) => {
   // group transactons by name and value, used to transactionsData for the pieChart
   // this code takes all the transactions and reduce it to get the total of each one
 
@@ -177,62 +175,74 @@ export const TransactionsPie = ({
     return acc;
   }, []);
 
-  // add all the values to get the total and percentajes
-  // console.log(transactionsData);
-  const total = transactionsData.reduce((acc, curr) => acc + curr.value, 0);
-
   const totalSpendByMonth = transactionsData.filter(
     (transaction) => transaction.type !== 'income',
   );
+  const totalExpenses = totalSpendByMonth.reduce(
+    (total, transaction) => total + transaction.value,
+    0,
+  );
 
   return (
-    <div className="bg-bgComponents p-5 rounded-lg text-2xl flex flex-col gap-4 items-center w-full ">
-      <h1 className="font-bold text-heading-lg border-b-2 w-full top-0">
+    <div className="flex w-full flex-col items-center gap-4 rounded-lg bg-bgComponents p-5">
+      <h2 className="w-full border-b-2 text-2xl font-bold sm:text-heading-lg">
         Gastos por categoria
-      </h1>
-      <h2 className="font-semibold text-xl">
-        Total: ${formatNumber(total - totalIncome)}
       </h2>
+      <p className="text-lg font-semibold sm:text-xl">
+        Total: ${formatNumber(totalExpenses)}
+      </p>
 
-      <ResponsiveContainer width="100%" height={500}>
-        <PieChart>
-          <Pie
-            activeShape={renderActiveShape}
-            data={totalSpendByMonth}
-            cx="50%"
-            cy="50%"
-            innerRadius={90}
-            outerRadius={120}
-            fill="#8884d8"
-            dataKey="value"
-          >
+      {totalSpendByMonth.length === 0 ? (
+        <p className="w-full rounded-md bg-neutral-900 px-4 py-8 text-center text-sm text-gray-300">
+          Todavía no registraste gastos este mes. Cuando agregues uno, vas a ver
+          el análisis por categoría acá.
+        </p>
+      ) : (
+        <>
+          <div className="h-[300px] w-full sm:h-[380px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  activeShape={renderActiveShape}
+                  data={totalSpendByMonth}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={68}
+                  outerRadius={100}
+                  fill="#8884d8"
+                  dataKey="value"
+                >
+                  {totalSpendByMonth.map((entry, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={getCategoryColor(entry.category)}
+                    />
+                  ))}
+                </Pie>
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+          <ul className="flex w-full flex-wrap gap-2">
             {totalSpendByMonth.map((entry, index) => (
-              <Cell
-                key={`cell-${index}`}
-                fill={getCategoryColor(entry.category)}
-              />
+              <li
+                key={index}
+                className="flex min-w-0 w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-base text-white sm:w-[48%] sm:text-lg lg:w-fit"
+                style={{
+                  backgroundColor: getCategoryColor(entry.category),
+                }}
+              >
+                <p className="truncate">{getCategoryLabel(entry.category)}</p>
+                <p className="shrink-0">
+                  {totalExpenses > 0
+                    ? ((entry.value / totalExpenses) * 100).toFixed(2)
+                    : '0.00'}
+                  %
+                </p>
+              </li>
             ))}
-          </Pie>
-        </PieChart>
-      </ResponsiveContainer>
-      <ul className="flex flex-wrap gap-2 w-full">
-        {transactionsData
-          .filter((transaction) => transaction.category !== 'Salario')
-          .map((entry, index) => (
-            <li
-              key={index}
-              className="flex min-w-0 w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-xl text-white sm:w-[48%] lg:w-fit"
-              style={{
-                backgroundColor: getCategoryColor(entry.category),
-              }}
-            >
-              <p className="truncate">{entry.category}</p>
-              <p className="shrink-0">
-                {((entry.value / total) * 100).toFixed(2)}%
-              </p>
-            </li>
-          ))}
-      </ul>
+          </ul>
+        </>
+      )}
     </div>
   );
 };

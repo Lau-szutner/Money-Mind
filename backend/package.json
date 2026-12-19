@@ -4,12 +4,17 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "nodemon app.js",
-    "dev:local": "dotenv -e .env.local nodemon app.js",
-    "dev:cloud": "dotenv -e .env.cloud nodemon app.js",
-    "seed": "node seeders/usersSeeder.js && node seeders/communitiesSeeder.js && node seeders/categoriesSeeder.js && node seeders/userCommunitiesSeeder.js && node seeders/postsSeeder.js && node seeders/transactionsSeeder.js && node seeders/coursesSeeder.js",
-    "seed:realistic": "node seeders/monthRealisticTransactionsSeeder.js"
+    "test": "node --test test/*.test.js",
+    "db:migrate": "sequelize-cli db:migrate --config config/sequelize.cjs",
+    "db:migrate:status": "sequelize-cli db:migrate:status --config config/sequelize.cjs",
+    "db:migrate:local": "dotenv -e .env.local -- sequelize-cli db:migrate --config config/sequelize.cjs",
+    "db:migrate:cloud": "dotenv -e .env.cloud -- sequelize-cli db:migrate --config config/sequelize.cjs",
+    "dev": "npm run db:migrate && nodemon app.js",
+    "start": "node app.js",
+    "dev:local": "npm run db:migrate:local && dotenv -e .env.local -- nodemon app.js",
+    "dev:cloud": "npm run db:migrate:cloud && dotenv -e .env.cloud -- nodemon app.js",
+    "seed": "npm run seed:local",
+    "seed:local": "npm run db:migrate:local && node --env-file=.env.local seeders/index.js"
   },
   "author": "",
   "license": "ISC",
@@ -22,6 +27,7 @@
     "js-cookie": "^3.0.5",
     "jsonwebtoken": "^9.0.2",
     "mysql2": "^3.12.0",
+    "nodemailer": "^10.6.4",
     "nodemon": "^3.1.9",
     "sequelize": "^6.37.6",
     "slugify": "^1.6.9",
@@ -29,5 +35,8 @@
     "swagger-ui-express": "^5.0.1",
     "uuid": "^8.3.2",
     "yamljs": "^0.3.0"
+  },
+  "devDependencies": {
+    "sequelize-cli": "^6.6.5"
   }
 }
