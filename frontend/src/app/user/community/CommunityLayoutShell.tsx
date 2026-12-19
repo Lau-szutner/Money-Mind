@@ -23,6 +23,9 @@ import { CommunityLayoutProvider } from '@/app/user/community/CommunityLayoutCon
 import { formatDate } from '@/app/utils/formatters';
 import { useAuthContext } from '@/context/AuthProvider';
 import { NewCommunity } from '@/app/user/community/components/NewCommunity';
+import { ToggleMobileMenu } from './components/ToggleMobileMenu';
+import { MobileDrawer } from './components/MobileDrawer';
+import { DesktopSidebar } from './components/DesktopSidebar';
 
 export default function CommunityLayoutShell({ children }: PropsWithChildren) {
   const router = useRouter();
@@ -186,6 +189,21 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
     router.push(`/user/community/${encodeURIComponent(community.slug)}`);
   };
 
+  const communityConst = (
+    <CommunitySideBar
+      communities={communities}
+      loading={communitiesLoading}
+      onCreatePost={() => {
+        setMobileMenuOpen(false);
+        setNewPostOpen((open) => !open);
+      }}
+      onCreateCommunity={() => {
+        setMobileMenuOpen(false);
+        setNewCommunity((open) => !open);
+      }}
+    />
+  );
+
   return (
     <CommunityLayoutProvider
       value={{
@@ -199,133 +217,25 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
         onMembershipChange: handleMembershipChange,
       }}
     >
-      <div className="relative flex w-full flex-col gap-4 px-5 text-white md:flex-row md:gap-0 ">
-        {/* MARK: MB menu toggle */}
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen((open) => !open)}
-          aria-expanded={mobileMenuOpen}
-          aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
-          title={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
-          className="fixed left-4 top-20 z-40 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-bgComponents text-gray-200 shadow-lg transition hover:border-white/35 hover:text-white md:hidden cursor-pointer"
+      <div className="relative flex w-full flex-col gap-4 px-5 text-white md:flex-row md:gap-0">
+        <ToggleMobileMenu
+          isOpen={mobileMenuOpen}
+          onToggle={() => setMobileMenuOpen((prev) => !prev)}
+        />
+
+        <MobileDrawer
+          isOpen={mobileMenuOpen}
+          onToggle={() => setMobileMenuOpen((prev) => !prev)}
         >
-          <svg
-            className="h-5 w-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <line x1="4" y1="7" x2="20" y2="7" />
-            <line x1="4" y1="12" x2="20" y2="12" />
-            <line x1="4" y1="17" x2="20" y2="17" />
-          </svg>
-        </button>
+          {communityConst}
+        </MobileDrawer>
 
-        {mobileMenuOpen && (
-          <div
-            className="fixed inset-0 z-40 bg-black/60 md:hidden "
-            onClick={() => setMobileMenuOpen(false)}
-            aria-hidden="true"
-          />
-        )}
-
-        {/* MARK: Mobile drawer */}
-        <div
-          className={`fixed inset-y-0 left-0 z-50 w-fit overflow-y-auto border-r border-white/10  p-5 shadow-2xl bg-background transition-transform duration-200 md:hidden ${
-            mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
-          }`}
+        <DesktopSidebar
+          isOpen={sidebarOpen}
+          onToggle={() => setSidebarOpen((prev) => !prev)}
         >
-          <div className="mb-3 flex justify-end">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(false)}
-              aria-label="Cerrar menú"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-bgComponents text-gray-300 transition hover:border-white/35 hover:text-white cursor-pointer"
-            >
-              <svg
-                className="h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
-          </div>
-          <CommunitySideBar
-            communities={communities}
-            loading={communitiesLoading}
-            onCreatePost={() => {
-              setMobileMenuOpen(false);
-              setNewPostOpen((open) => !open);
-            }}
-            onCreateCommunity={() => {
-              setMobileMenuOpen(false);
-              setNewCommunity((open) => !open);
-            }}
-          />
-        </div>
-
-        {/* Desktop Sidebar */}
-        <div
-          className={`relative hidden shrink-0  transition-all duration-200 pt-5 md:block ${
-            sidebarOpen
-              ? 'md:w-70 md:border-r md:border-white/10 md:pr-5'
-              : 'md:w-0 md:border-r md:border-white/10 md:pr-0'
-          }`}
-        >
-          <div
-            className={
-              sidebarOpen
-                ? 'opacity-100 transition-opacity duration-200'
-                : 'pointer-events-none overflow-hidden opacity-0'
-            }
-          >
-            <CommunitySideBar
-              communities={communities}
-              loading={communitiesLoading}
-              onCreatePost={() => setNewPostOpen((open) => !open)}
-              onCreateCommunity={() => setNewCommunity((open) => !open)}
-            />
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setSidebarOpen((open) => !open)}
-            aria-expanded={sidebarOpen}
-            aria-label={
-              sidebarOpen ? 'Ocultar barra lateral' : 'Mostrar barra lateral'
-            }
-            title={
-              sidebarOpen ? 'Ocultar barra lateral' : 'Mostrar barra lateral'
-            }
-            className="hidden md:flex absolute -right-4 top-2 z-20 h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-bgComponents text-gray-300 shadow-md transition hover:border-white/35 hover:text-white cursor-pointer"
-          >
-            <svg
-              className="h-4 w-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <line x1="4" y1="7" x2="20" y2="7" />
-              <line x1="4" y1="12" x2="20" y2="12" />
-              <line x1="4" y1="17" x2="20" y2="17" />
-            </svg>
-          </button>
-        </div>
+          {communityConst}
+        </DesktopSidebar>
 
         <div
           className={`min-w-0 flex-1 ${sidebarOpen ? 'md:pl-6' : 'md:pl-6'}`}
@@ -352,6 +262,7 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
               onClose={() => setNewCommunity(false)}
             />
           )}
+
           {newPostOpen &&
             !communitiesLoading &&
             !communitiesError &&
@@ -360,8 +271,7 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
                 Sigue una comunidad para poder publicar en ella.
               </p>
             )}
-
-          {children}
+          <div>{children}</div>
         </div>
       </div>
 

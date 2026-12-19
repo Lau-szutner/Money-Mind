@@ -133,7 +133,7 @@ export default function Community() {
   }, [createdPost, onCreatedPostHandled]);
 
   return (
-    <main className="min-w-0 rounded-xl bg-bgComponents p-5 mt-10">
+    <main className="min-w-0 rounded-xl bg-bgComponents p-5 ">
       <div className="mb-4">
         <select
           value={feedSort}

@@ -28,7 +28,7 @@ export default function RootLayout({ children }) {
       <body className="font-sans min-h-screen ">
         <AuthProvider>
           <Navbar />
-          <div className="pt-[68px]">{children}</div>
+          <div className="pt-17">{children}</div>
           {/* <Footer /> */}
         </AuthProvider>
       </body>
