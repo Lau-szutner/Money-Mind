@@ -25,7 +25,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="es" className={`${montserrat.variable} h-full`}>
-      <body className="font-sans min-h-screen">
+      <body className="font-sans min-h-screen ">
         <AuthProvider>
           <Navbar />
           <div className="pt-[68px]">{children}</div>

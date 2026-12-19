@@ -2,7 +2,7 @@
 
 @theme {
   --color-bgComponents: #1e1c1d;
-  --color-background: #232323;
+  --color-background: #111010;
   --color-foreground: #f5f5f5;
   --color-btnBach: #131313;
   --color-whiteText: #f5f5f5;
@@ -34,7 +34,6 @@
 
 :root {
   --background: #111010;
-  /* --background: white; */
   --foreground: #ffffff;
 }
 
