@@ -23,11 +23,13 @@ interface PostProps extends PostType {
   onPostUpdated?: (postId: number, title: string, body: string) => void;
   onPostDeleted: (postId: number) => void;
   isDetailPage?: boolean;
+  showAuthorInsteadOfCommunity?: boolean;
 }
 
 const Post = ({
   id,
   authorId,
+  user,
   title,
   body,
   createdAt,
@@ -39,6 +41,7 @@ const Post = ({
   onPostUpdated,
   onPostDeleted,
   isDetailPage = false,
+  showAuthorInsteadOfCommunity = false,
 }: PostProps) => {
   const { user: currentUser } = useAuthContext();
   const router = useRouter();
@@ -146,22 +149,26 @@ const Post = ({
     >
       <header className="flex flex-wrap items-center gap-3 text-sm">
         {isDetailPage ? (
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <Link
-              className="text-greenIn"
+              className="font-medium text-greenIn hover:underline"
               href={`/user/community/${encodeURIComponent(community.slug)}`}
             >
               /{community.name}
             </Link>
             <span aria-hidden="true">•</span>
-            <p className="font-light">{createdAt}</p>
+            <p className="text-gray-300">{user}</p>
+            <span aria-hidden="true">•</span>
+            <p className="font-light text-gray-400">{createdAt}</p>
           </div>
         ) : (
           <Link
             href={postHref}
             className="flex items-center gap-3 hover:underline"
           >
-            <p className="text-greenIn">/{community.name}</p>
+            <p className="text-greenIn">
+              {showAuthorInsteadOfCommunity ? user : `/${community.name}`}
+            </p>
             <span aria-hidden="true">•</span>
             <p className="font-light">{createdAt}</p>
           </Link>

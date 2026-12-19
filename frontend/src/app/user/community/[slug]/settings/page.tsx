@@ -236,12 +236,12 @@ export default function CommunitySettingsPage() {
     <main className="space-y-5">
       <Link
         href={`/user/community/${encodeURIComponent(slug)}`}
-        className="inline-flex text-greenIn hover:underline"
+        className="inline-flex text-sm text-greenIn hover:underline"
       >
-        ← Volver al dashboard
+        ← Volver a la comunidad
       </Link>
 
-      <section className="rounded-xl bg-bgComponents p-6">
+      <section className="rounded-xl border border-red-900/40 bg-bgComponents p-6">
         <h1 className="mb-5 text-2xl font-bold">Ajustes de {community.name}</h1>
         <form onSubmit={saveSettings} className="space-y-5">
           <div>
@@ -261,7 +261,7 @@ export default function CommunitySettingsPage() {
                 }))
               }
               required
-              className="w-full rounded bg-white p-2 text-black"
+              className="w-full rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 text-white placeholder-gray-400 focus:border-greenIn focus:outline-none"
             />
           </div>
           <div>
@@ -281,37 +281,67 @@ export default function CommunitySettingsPage() {
                 }))
               }
               rows={4}
-              className="w-full rounded bg-white p-2 text-black"
+              className="w-full rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 text-white placeholder-gray-400 focus:border-greenIn focus:outline-none"
             />
           </div>
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={formData.is_private ?? false}
-              onChange={(event) =>
+          <div className="flex items-center justify-between gap-4 rounded-lg border border-neutral-800 bg-neutral-900/50 p-4">
+            <div>
+              <label
+                htmlFor="community-private"
+                className="block text-sm font-medium text-white"
+              >
+                Comunidad privada
+              </label>
+              <p className="text-xs text-gray-400">
+                Solo los miembros aprobados pueden ver y publicar.
+              </p>
+            </div>
+            <button
+              id="community-private"
+              type="button"
+              role="switch"
+              aria-checked={formData.is_private ?? false}
+              onClick={() =>
                 setFormData((current) => ({
                   ...current,
-                  is_private: event.target.checked,
+                  is_private: !(current.is_private ?? false),
                 }))
               }
-            />
-            Comunidad privada
-          </label>
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none ${
+                formData.is_private ? 'bg-greenIn' : 'bg-neutral-700'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${
+                  formData.is_private ? 'translate-x-5' : 'translate-x-0'
+                }`}
+              />
+            </button>
+          </div>
           <fieldset>
-            <legend className="mb-2 block text-sm font-medium">
+            <legend className="mb-2.5 block text-sm font-medium">
               Temas de interés
             </legend>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {COMMUNITY_TOPICS.map((topic) => (
-                <label key={topic} className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={formData.topics?.includes(topic) ?? false}
-                    onChange={() => toggleTopic(topic)}
-                  />
-                  {topic}
-                </label>
-              ))}
+            <div className="flex flex-wrap gap-2">
+              {COMMUNITY_TOPICS.map((topic) => {
+                const selected = formData.topics?.includes(topic) ?? false;
+                return (
+                  <button
+                    key={topic}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => toggleTopic(topic)}
+                    className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
+                      selected
+                        ? 'border-greenIn bg-greenIn/15 text-greenIn'
+                        : 'border-neutral-700 bg-neutral-900 text-gray-300 hover:border-neutral-500 hover:text-white'
+                    }`}
+                  >
+                    {topic}
+                  </button>
+                );
+              })}
             </div>
           </fieldset>
           <button
@@ -329,7 +359,7 @@ export default function CommunitySettingsPage() {
         )}
       </section>
 
-      <section className="rounded-xl bg-bgComponents p-6">
+      <section className="rounded-xl border border-red-900/40 bg-bgComponents p-6">
         <h2 className="mb-3 text-xl font-bold">Propiedad y eliminación</h2>
         <p className="mb-4 text-sm text-gray-300">
           La transferencia asigna el control a otro miembro activo. La

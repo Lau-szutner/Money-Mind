@@ -10,7 +10,7 @@ export const DesktopSidebar = ({ isOpen, onToggle, children }: Props) => {
   return (
     <>
       <div
-        className={`relative hidden shrink-0 h-screen transition-all duration-200 pt-10 md:block ${
+        className={`relative hidden shrink-0 self-stretch min-h-[calc(100vh-4rem)] transition-all duration-200 pt-10 md:block ${
           isOpen
             ? 'md:w-70 md:border-r md:border-white/10 md:pr-5'
             : 'md:w-0 md:border-r md:border-white/10 md:pr-0'

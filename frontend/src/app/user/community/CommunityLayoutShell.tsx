@@ -240,38 +240,40 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
         </DesktopSidebar>
 
         <div className="min-w-0 flex-1 py-4 md:p-8">
-          {communitiesError && (
-            <p role="alert" className="mb-4 text-red-400">
-              {communitiesError}
-            </p>
-          )}
+          <div className="mx-auto w-full max-w-6xl">
+            {communitiesError && (
+              <p role="alert" className="mb-4 text-red-400">
+                {communitiesError}
+              </p>
+            )}
 
-          {newPostOpen &&
-            (followedCommunities.length > 0 ? (
-              <div className="mb-5 rounded-xl bg-bgComponents">
-                <NewPostModal
-                  onClose={() => setNewPostOpen(false)}
-                  onSubmit={handleCreatePost}
-                  communities={followedCommunities}
-                />
-              </div>
-            ) : (
-              !communitiesLoading &&
-              !communitiesError && (
-                <p className="mb-5 text-gray-300">
-                  Sigue una comunidad para poder publicar en ella.
-                </p>
-              )
-            ))}
+            {newPostOpen &&
+              (followedCommunities.length > 0 ? (
+                <div className="mb-5 rounded-xl bg-bgComponents">
+                  <NewPostModal
+                    onClose={() => setNewPostOpen(false)}
+                    onSubmit={handleCreatePost}
+                    communities={followedCommunities}
+                  />
+                </div>
+              ) : (
+                !communitiesLoading &&
+                !communitiesError && (
+                  <p className="mb-5 text-gray-300">
+                    Sigue una comunidad para poder publicar en ella.
+                  </p>
+                )
+              ))}
 
-          {newCommunity && (
-            <NewCommunity
-              onSubmit={handleCreateCommunity}
-              onClose={() => setNewCommunity(false)}
-            />
-          )}
+            {newCommunity && (
+              <NewCommunity
+                onSubmit={handleCreateCommunity}
+                onClose={() => setNewCommunity(false)}
+              />
+            )}
 
-          {children}
+            {children}
+          </div>
         </div>
       </div>
 

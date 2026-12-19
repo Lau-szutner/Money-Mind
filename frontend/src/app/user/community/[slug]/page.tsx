@@ -219,181 +219,246 @@ export default function CommunityDetailPage() {
   const isBanned = membershipStatus === 'banned';
 
   return (
-    <main>
+    <main className="mx-auto max-w-6xl">
       <button
         type="button"
         onClick={() => router.back()}
-        className="mb-5 inline-flex text-greenIn hover:underline"
+        className="mb-4 inline-flex items-center gap-1 text-sm text-greenIn hover:underline"
       >
         ← Volver
       </button>
-      <div className="bg-bgComponents p-10 rounded-xl mb-5 grid gap-2">
-        <div className="flex items-start justify-between gap-4">
-          <h1 className="text-3xl font-bold">{community.name}</h1>
-          {canModerate && (
-            <details className="relative shrink-0">
-              <summary
-                aria-label="Ajustes de la comunidad"
-                className="list-none cursor-pointer rounded-full p-2 text-gray-300 hover:bg-neutral-700 hover:text-white [&::-webkit-details-marker]:hidden"
-              >
-                <FiMoreHorizontal aria-hidden="true" size={22} />
-              </summary>
-              <div className="absolute right-0 z-10 mt-2 w-52 rounded-lg border border-neutral-700 bg-neutral-900 p-1 shadow-xl">
-                {isOwner && (
-                  <Link
-                    href={`/user/community/${encodeURIComponent(slug)}/settings`}
-                    className="block rounded px-3 py-2 text-sm text-white hover:bg-neutral-700"
-                  >
-                    Ajustes de la comunidad
-                  </Link>
-                )}
-                <Link
-                  href={`/user/community/${encodeURIComponent(slug)}/moderation`}
-                  className="block rounded px-3 py-2 text-sm text-white hover:bg-neutral-700"
-                >
-                  Solicitudes y moderación
-                </Link>
+
+      <div className="mb-6 rounded-xl bg-bgComponents">
+        <div className="h-24 rounded-t-xl bg-linear-to-r from-emerald-950/70 via-neutral-900 to-neutral-800 sm:h-28" />
+        <div className="px-5 pb-5">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex items-end gap-4">
+              <div className="-mt-8 flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-4 border-bgComponents bg-neutral-800 text-2xl font-bold text-greenIn shadow-md sm:-mt-10 sm:h-20 sm:w-20 sm:text-3xl">
+                {community.name.charAt(0).toUpperCase()}
               </div>
-            </details>
+              <div className="pb-1">
+                <h1 className="text-2xl font-bold text-white sm:text-3xl">
+                  {community.name}
+                </h1>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {!isOwner && (
+                <button
+                  type="button"
+                  disabled={membershipLoading || isBanned}
+                  onClick={handleMembershipToggle}
+                  className={`group rounded-full px-4 py-1.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                    isFollowing || requestPending
+                      ? 'border border-neutral-600 bg-transparent text-white hover:border-red-500/70 hover:bg-red-500/10 hover:text-red-400'
+                      : 'bg-greenIn text-black hover:opacity-90'
+                  }`}
+                >
+                  {membershipLoading ? (
+                    'Procesando...'
+                  ) : isFollowing ? (
+                    <>
+                      <span className="group-hover:hidden">Siguiendo</span>
+                      <span className="hidden group-hover:inline">
+                        Dejar de seguir
+                      </span>
+                    </>
+                  ) : requestPending ? (
+                    'Cancelar solicitud'
+                  ) : isBanned ? (
+                    'No puedes unirte'
+                  ) : community.is_private ? (
+                    'Solicitar unirme'
+                  ) : (
+                    'Unirse'
+                  )}
+                </button>
+              )}
+
+              {canModerate && (
+                <details className="relative shrink-0">
+                  <summary
+                    aria-label="Ajustes de la comunidad"
+                    className="list-none cursor-pointer rounded-full border border-neutral-700 p-2 text-gray-300 hover:bg-neutral-800 hover:text-white [&::-webkit-details-marker]:hidden"
+                  >
+                    <FiMoreHorizontal aria-hidden="true" size={18} />
+                  </summary>
+                  <div className="absolute right-0 z-10 mt-2 w-52 rounded-lg border border-neutral-700 bg-neutral-900 p-1 shadow-xl">
+                    {isOwner && (
+                      <Link
+                        href={`/user/community/${encodeURIComponent(slug)}/settings`}
+                        className="block rounded px-3 py-2 text-sm text-white hover:bg-neutral-700"
+                      >
+                        Ajustes de la comunidad
+                      </Link>
+                    )}
+                    <Link
+                      href={`/user/community/${encodeURIComponent(slug)}/moderation`}
+                      className="block rounded px-3 py-2 text-sm text-white hover:bg-neutral-700"
+                    >
+                      Solicitudes y moderación
+                    </Link>
+                  </div>
+                </details>
+              )}
+            </div>
+          </div>
+
+          {actionError && (
+            <p role="alert" className="mt-3 text-sm text-red-400">
+              {actionError}
+            </p>
           )}
         </div>
-        {community.description && <p>{community.description}</p>}
-        {/* {community.image_url && (
-          <img
-            src={community.image_url}
-            alt={community.name}
-            className="mt-4 w-32 h-32"
-          />
-        )} */}
-        <p className="flex items-center gap-2">
-          <IoMdPerson />
-          {typeof community.memberCount === 'number' &&
-            `Miembros: ${community.memberCount}`}
-        </p>
-
-        <p className="flex items-center gap-2">
-          {community.is_private ? (
-            <FaLock aria-hidden="true" />
-          ) : (
-            <FaLockOpen aria-hidden="true" />
-          )}
-          {community.is_private ? 'Privada' : 'Pública'}
-        </p>
-
-        <p className="mt-1 inline-flex items-center gap-2">
-          {community.createdAt && (
-            <>
-              <FaBirthdayCake aria-hidden="true" />
-              Creada el {formatDate(community.createdAt)}
-            </>
-          )}
-        </p>
-        {community.topics && community.topics.length > 0 && (
-          <ul className="flex flex-wrap gap-2" aria-label="Temas de interés">
-            {community.topics.map((topic) => (
-              <li key={topic} className="rounded bg-neutral-700 px-3 py-1 ">
-                {topic}
-              </li>
-            ))}
-          </ul>
-        )}
-        {actionError && (
-          <p role="alert" className="mt-3 text-red-400">
-            {actionError}
-          </p>
-        )}
-        {!isOwner && (
-          <button
-            type="button"
-            disabled={membershipLoading || isBanned}
-            onClick={handleMembershipToggle}
-            className={`rounded p-2 text-white disabled:cursor-not-allowed disabled:opacity-50 ${
-              isFollowing || requestPending
-                ? 'bg-red-500 hover:bg-red-600'
-                : 'bg-greenIn hover:bg-green-600'
-            }`}
-          >
-            {membershipLoading
-              ? 'Procesando...'
-              : isFollowing
-                ? 'Dejar de seguir'
-                : requestPending
-                  ? 'Cancelar solicitud'
-                  : isBanned
-                    ? 'No puedes unirte a esta comunidad'
-                    : community.is_private
-                      ? 'Solicitar unirme'
-                      : 'Seguir comunidad'}
-          </button>
-        )}
       </div>
 
-      {community.is_private && membershipStatus !== 'active' ? (
-        <p className="rounded-xl bg-bgComponents p-5 text-gray-300">
-          Esta es una comunidad privada. Solo verás sus publicaciones cuando el
-          propietario apruebe tu solicitud.
-        </p>
-      ) : (
-        <div className="space-y-4">
-          <div className="flex justify-end">
-            <select
-              value={postSort}
-              onChange={(event) =>
-                setPostSort(event.target.value as 'recent' | 'popular')
-              }
-              className="rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm"
-              aria-label="Ordenar publicaciones"
-            >
-              <option value="recent">Recientes</option>
-              <option value="popular">Populares</option>
-            </select>
-          </div>
-          {posts.length === 0 ? (
-            <p>No hay publicaciones en esta comunidad.</p>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="order-2 lg:order-1 lg:col-span-8">
+          {community.is_private && membershipStatus !== 'active' ? (
+            <p className="rounded-xl bg-bgComponents p-5 text-gray-300">
+              Esta es una comunidad privada. Solo verás sus publicaciones cuando
+              el propietario apruebe tu solicitud.
+            </p>
           ) : (
-            posts.map((post) => (
-              <article key={post.id} className="p-5 bg-bgComponents rounded-xl">
-                <Post
-                  {...post}
-                  onPostUpdated={(postId, title, body) =>
-                    setPosts((current) =>
-                      current.map((item) =>
-                        item.id === postId ? { ...item, title, body } : item,
-                      ),
-                    )
+            <div className="rounded-xl bg-bgComponents p-5">
+              <div className="mb-4 flex justify-start">
+                <select
+                  value={postSort}
+                  onChange={(event) =>
+                    setPostSort(event.target.value as 'recent' | 'popular')
                   }
-                  onPostDeleted={(postId) =>
-                    setPosts((current) =>
-                      current.filter((item) => item.id !== postId),
-                    )
-                  }
-                  onVoteChange={(postId, voteScore, userVote) =>
-                    setPosts((current) =>
-                      sortPostsByScore(
-                        current.map((item) =>
-                          item.id === postId
-                            ? { ...item, voteScore, userVote }
-                            : item,
-                        ),
-                      ),
-                    )
-                  }
-                />
-              </article>
-            ))
-          )}
-          {hasMorePosts && posts.length > 0 && (
-            <button
-              type="button"
-              onClick={() => void loadMorePosts()}
-              disabled={loadingMorePosts}
-              className="w-full rounded-md border border-neutral-700 px-4 py-2 text-sm hover:bg-neutral-800 disabled:opacity-50"
-            >
-              {loadingMorePosts ? 'Cargando...' : 'Cargar más'}
-            </button>
+                  className="rounded-full border border-neutral-700 bg-neutral-900 px-3.5 py-1.5 text-sm text-gray-200 focus:border-greenIn focus:outline-none"
+                  aria-label="Ordenar publicaciones"
+                >
+                  <option value="recent">Recientes</option>
+                  <option value="popular">Populares</option>
+                </select>
+              </div>
+              {posts.length === 0 ? (
+                <p className="border-t border-neutral-800 pt-5 text-gray-400">
+                  No hay publicaciones en esta comunidad.
+                </p>
+              ) : (
+                <div>
+                  {posts.map((post) => (
+                    <article key={post.id}>
+                      <Post
+                        {...post}
+                        showAuthorInsteadOfCommunity
+                        onPostUpdated={(postId, title, body) =>
+                          setPosts((current) =>
+                            current.map((item) =>
+                              item.id === postId
+                                ? { ...item, title, body }
+                                : item,
+                            ),
+                          )
+                        }
+                        onPostDeleted={(postId) =>
+                          setPosts((current) =>
+                            current.filter((item) => item.id !== postId),
+                          )
+                        }
+                        onVoteChange={(postId, voteScore, userVote) =>
+                          setPosts((current) =>
+                            sortPostsByScore(
+                              current.map((item) =>
+                                item.id === postId
+                                  ? { ...item, voteScore, userVote }
+                                  : item,
+                              ),
+                            ),
+                          )
+                        }
+                      />
+                    </article>
+                  ))}
+                </div>
+              )}
+              {hasMorePosts && posts.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => void loadMorePosts()}
+                  disabled={loadingMorePosts}
+                  className="mt-2 w-full rounded-xl border border-neutral-700 px-4 py-2.5 text-sm font-medium hover:bg-neutral-800 disabled:opacity-50"
+                >
+                  {loadingMorePosts ? 'Cargando...' : 'Cargar más'}
+                </button>
+              )}
+            </div>
           )}
         </div>
-      )}
+
+        {/* Panel lateral derecho con info de la comunidad */}
+        <aside className="order-1 lg:order-2 lg:col-span-4">
+          <div className="space-y-4 rounded-xl bg-bgComponents p-5 lg:sticky lg:top-6">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-400">
+              Sobre la comunidad
+            </h2>
+
+            {community.description && (
+              <p className="text-sm leading-relaxed text-gray-200">
+                {community.description}
+              </p>
+            )}
+
+            <div className="space-y-2.5 border-t border-neutral-800 pt-4 text-sm text-gray-300">
+              {typeof community.memberCount === 'number' && (
+                <p className="flex items-center gap-2.5">
+                  <IoMdPerson className="text-gray-400" size={18} />
+                  <span>
+                    <strong className="text-white">
+                      {community.memberCount}
+                    </strong>{' '}
+                    {community.memberCount === 1 ? 'miembro' : 'miembros'}
+                  </span>
+                </p>
+              )}
+
+              <p className="flex items-center gap-2.5">
+                {community.is_private ? (
+                  <FaLock aria-hidden="true" className="text-gray-400" />
+                ) : (
+                  <FaLockOpen aria-hidden="true" className="text-gray-400" />
+                )}
+                <span>{community.is_private ? 'Privada' : 'Pública'}</span>
+              </p>
+
+              {community.createdAt && (
+                <p className="flex items-center gap-2.5">
+                  <FaBirthdayCake
+                    aria-hidden="true"
+                    className="text-gray-400"
+                  />
+                  <span>Creada el {formatDate(community.createdAt)}</span>
+                </p>
+              )}
+            </div>
+
+            {community.topics && community.topics.length > 0 && (
+              <div className="border-t border-neutral-800 pt-4">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">
+                  Temas
+                </p>
+                <ul
+                  className="flex flex-wrap gap-1.5"
+                  aria-label="Temas de interés"
+                >
+                  {community.topics.map((topic) => (
+                    <li
+                      key={topic}
+                      className="rounded-full border border-neutral-700 bg-neutral-800/80 px-3 py-1 text-xs text-gray-200"
+                    >
+                      {topic}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </aside>
+      </div>
     </main>
   );
 }
