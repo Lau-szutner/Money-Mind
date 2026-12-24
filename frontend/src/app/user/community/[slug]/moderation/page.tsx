@@ -23,6 +23,7 @@ import {
   CommunityReport,
 } from '@/app/types/moderation';
 import { useAuthContext } from '@/context/AuthProvider';
+import { useConfirmation } from '@/app/hooks/useConfirmation';
 
 type DashboardTab = 'requests' | 'members' | 'reports' | 'history';
 type ManagerRole = 'owner' | 'admin' | 'moderator';
@@ -56,6 +57,7 @@ const actionLabels: Record<string, string> = {
 export default function CommunityModerationPage() {
   const { slug } = useParams<{ slug: string }>();
   const { user, isChecking } = useAuthContext();
+  const { confirm, prompt, dialog } = useConfirmation();
   const [community, setCommunity] = useState<Community | null>(null);
   const [role, setRole] = useState<Community['membershipRole']>(null);
   const [requests, setRequests] = useState<CommunityJoinRequest[]>([]);
@@ -127,9 +129,10 @@ export default function CommunityModerationPage() {
     if (!community || busy) return;
     if (
       action === 'reject' &&
-      !window.confirm(
+      !(await confirm(
         `¿Rechazar la solicitud de ${request.User?.name ?? 'este usuario'}?`,
-      )
+        { destructive: true, confirmLabel: 'Rechazar solicitud' },
+      ))
     ) {
       return;
     }
@@ -193,17 +196,24 @@ export default function CommunityModerationPage() {
     const reason =
       action === 'restore'
         ? ''
-        : window.prompt(
+        : await prompt(
             action === 'ban'
               ? 'Motivo de la suspensión (opcional):'
               : 'Motivo de la expulsión (opcional):',
+            {
+              title: action === 'ban' ? 'Suspender miembro' : 'Expulsar miembro',
+              inputLabel: 'Motivo (opcional)',
+              confirmLabel: 'Continuar',
+              destructive: action === 'remove',
+            },
           );
     if (reason === null) return;
     if (
       action === 'remove' &&
-      !window.confirm(
+      !(await confirm(
         `¿Expulsar a ${member.User?.name ?? 'este miembro'} de la comunidad?`,
-      )
+        { destructive: true, confirmLabel: 'Expulsar miembro' },
+      ))
     ) {
       return;
     }
@@ -255,7 +265,10 @@ export default function CommunityModerationPage() {
     if (!community || busy) return;
     if (
       action === 'remove' &&
-      !window.confirm('¿Eliminar el contenido reportado?')
+      !(await confirm('¿Eliminar el contenido reportado?', {
+        destructive: true,
+        confirmLabel: 'Eliminar contenido',
+      }))
     ) {
       return;
     }
@@ -608,6 +621,7 @@ export default function CommunityModerationPage() {
           </section>
         )}
       </section>
+      {dialog}
     </main>
   );
 }

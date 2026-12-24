@@ -5,6 +5,7 @@ import {
   getCategoryLabel,
 } from '@/app/utils/categories';
 import { formatNumber, formatShortDate } from '@/app/utils/formatters';
+import { useConfirmation } from '@/app/hooks/useConfirmation';
 const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
 export const Transaction = ({
@@ -22,6 +23,7 @@ export const Transaction = ({
 }) => {
   const [edit, setEdit] = useState(false);
   const [formError, setFormError] = useState('');
+  const { confirm, dialog } = useConfirmation();
   const [transactionData, setTransactionData] = useState({
     title,
     description,
@@ -55,7 +57,12 @@ export const Transaction = ({
   };
 
   const handleDelete = async () => {
-    if (!window.confirm('¿Eliminar esta transacción?')) return;
+    if (
+      !(await confirm('¿Eliminar esta transacción?', {
+        destructive: true,
+        confirmLabel: 'Eliminar transacción',
+      }))
+    ) return;
     try {
       const response = await fetch(`${apiUrl}transactions/${id}`, {
         method: 'DELETE',
@@ -252,6 +259,7 @@ export const Transaction = ({
       ) : (
         ''
       )}
+      {dialog}
     </div>
   );
 };

@@ -13,6 +13,7 @@ import { usePostVote } from '@/app/user/community/hooks/usePostVote';
 import { useAuthContext } from '@/context/AuthProvider';
 import { deletePost, updatePost } from '@/app/services/postsService';
 import { ReportContentButton } from '@/app/user/community/components/ReportContentButton';
+import { useConfirmation } from '@/app/hooks/useConfirmation';
 
 interface PostProps extends PostType {
   onVoteChange?: (
@@ -44,6 +45,7 @@ const Post = ({
   showAuthorInsteadOfCommunity = false,
 }: PostProps) => {
   const { user: currentUser } = useAuthContext();
+  const { confirm, dialog } = useConfirmation();
   const router = useRouter();
   const [postTitle, setPostTitle] = useState(title);
   const [postBody, setPostBody] = useState(body);
@@ -97,13 +99,13 @@ const Post = ({
   };
 
   const handleDelete = async () => {
+    if (!isAuthor || postActionLoading) return;
     if (
-      !isAuthor ||
-      postActionLoading ||
-      !window.confirm('¿Seguro que quieres eliminar esta publicación?')
-    ) {
-      return;
-    }
+      !(await confirm('¿Seguro que quieres eliminar esta publicación?', {
+        destructive: true,
+        confirmLabel: 'Eliminar publicación',
+      }))
+    ) return;
 
     setPostActionLoading(true);
     setPostActionError(null);
@@ -324,7 +326,12 @@ const Post = ({
     </article>
   );
 
-  return postContent;
+  return (
+    <>
+      {postContent}
+      {dialog}
+    </>
+  );
 };
 
 export default Post;

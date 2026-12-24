@@ -18,12 +18,14 @@ import {
 import { COMMUNITY_TOPICS } from '@/app/constants/communityTopics';
 import { useAuthContext } from '@/context/AuthProvider';
 import { useCommunityLayout } from '@/app/user/community/CommunityLayoutContext';
+import { useConfirmation } from '@/app/hooks/useConfirmation';
 
 export default function CommunitySettingsPage() {
   const { slug } = useParams<{ slug: string }>();
   const router = useRouter();
   const { user, isChecking } = useAuthContext();
   const { onCommunityUpdated, onCommunityDeleted } = useCommunityLayout();
+  const { confirm, dialog } = useConfirmation();
   const [community, setCommunity] = useState<Community | null>(null);
   const [formData, setFormData] = useState<CommunityUpdate>({});
   const [members, setMembers] = useState<UserCommunity[]>([]);
@@ -109,12 +111,11 @@ export default function CommunitySettingsPage() {
   const removeCommunity = async () => {
     if (!community || !isOwner || saving) return;
     if (
-      !window.confirm(
+      !(await confirm(
         `¿Seguro que quieres eliminar "${community.name}"? Esta acción no se puede deshacer.`,
-      )
-    ) {
-      return;
-    }
+        { destructive: true, confirmLabel: 'Eliminar comunidad' },
+      ))
+    ) return;
 
     setSaving(true);
     setError(null);
@@ -172,9 +173,10 @@ export default function CommunitySettingsPage() {
       return;
     }
     if (
-      !window.confirm(
+      !(await confirm(
         `¿Transferir la propiedad a ${selectedMember.User?.name ?? 'este miembro'}? Dejarás de ser propietario.`,
-      )
+        { confirmLabel: 'Transferir' },
+      ))
     ) {
       return;
     }
@@ -434,6 +436,7 @@ export default function CommunitySettingsPage() {
           {error}
         </p>
       )}
+      {dialog}
     </main>
   );
 }

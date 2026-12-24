@@ -7,6 +7,7 @@ import {
 } from '@/app/services/communityServices';
 import { CommunityBasic, CommunityUpdate } from '@/app/types/communities';
 import { COMMUNITY_TOPICS } from '@/app/constants/communityTopics';
+import { useConfirmation } from '@/app/hooks/useConfirmation';
 
 interface CommunitySettingsProps {
   communities: CommunityBasic[];
@@ -24,6 +25,7 @@ export default function CommunitySettings({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const { confirm, dialog } = useConfirmation();
 
   const selectedCommunity = communities.find(
     (community) => community.id === selectedId,
@@ -75,12 +77,11 @@ export default function CommunitySettings({
   const removeCommunity = async () => {
     if (!selectedCommunity || loading) return;
     if (
-      !window.confirm(
+      !(await confirm(
         `¿Seguro que quieres eliminar "${selectedCommunity.name}"? Esta acción no se puede deshacer.`,
-      )
-    ) {
-      return;
-    }
+        { destructive: true, confirmLabel: 'Eliminar comunidad' },
+      ))
+    ) return;
 
     setLoading(true);
     setError(null);
@@ -241,6 +242,7 @@ export default function CommunitySettings({
           {success}
         </p>
       )}
+      {dialog}
     </section>
   );
 }

@@ -239,7 +239,7 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
           {communityConst}
         </DesktopSidebar>
 
-        <div className="min-w-0 flex-1 py-4 md:p-8">
+        <div className="min-w-0 flex-1 pt-15 md:p-8">
           <div className="mx-auto w-full max-w-6xl">
             {communitiesError && (
               <p role="alert" className="mb-4 text-red-400">

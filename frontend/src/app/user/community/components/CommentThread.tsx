@@ -4,6 +4,7 @@ import { formatDate } from '@/app/utils/formatters';
 import { CommentComposer } from '@/app/user/community/components/CommentComposer';
 import { ReportContentButton } from '@/app/user/community/components/ReportContentButton';
 import { useAuthContext } from '@/context/AuthProvider';
+import { useConfirmation } from '@/app/hooks/useConfirmation';
 
 export interface ThreadedComment extends PostCommentType {
   replies: ThreadedComment[];
@@ -33,6 +34,7 @@ export const CommentThread = ({
   const [actionLoading, setActionLoading] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const { user } = useAuthContext();
+  const { confirm, dialog } = useConfirmation();
   const isAuthor = user?.id === comment.User.id;
 
   const hasReplies = comment.replies.length > 0;
@@ -61,14 +63,13 @@ export const CommentThread = ({
   };
 
   const handleDelete = async () => {
+    if (actionLoading) return;
     if (
-      actionLoading ||
-      !window.confirm(
+      !(await confirm(
         '¿Seguro que quieres eliminar este comentario y sus respuestas?',
-      )
-    ) {
-      return;
-    }
+        { destructive: true, confirmLabel: 'Eliminar comentario' },
+      ))
+    ) return;
     setActionLoading(true);
     setActionError(null);
     try {
@@ -247,6 +248,7 @@ export const CommentThread = ({
           )}
         </div>
       </div>
+      {dialog}
     </li>
   );
 };
