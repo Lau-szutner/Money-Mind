@@ -20,6 +20,7 @@ import { useAuthContext } from '@/context/AuthProvider';
 import { ToggleMobileMenu } from './components/ToggleMobileMenu';
 import { MobileDrawer } from './components/MobileDrawer';
 import { DesktopSidebar } from './components/DesktopSidebar';
+import { RightPanel } from './components/RightPanel';
 
 export default function CommunityLayoutShell({ children }: PropsWithChildren) {
   const { user } = useAuthContext();
@@ -211,14 +212,18 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
         </DesktopSidebar>
 
         <div className="min-w-0 flex-1 pt-15 md:p-8">
-          <div className="mx-auto w-full max-w-6xl">
-            {communitiesError && (
-              <p role="alert" className="mb-4 text-red-400">
-                {communitiesError}
-              </p>
-            )}
+          <div className="mx-auto flex w-full max-w-7xl items-start gap-6">
+            <div className="min-w-0 flex-1">
+              {communitiesError && (
+                <p role="alert" className="mb-4 text-red-400">
+                  {communitiesError}
+                </p>
+              )}
 
-            {children}
+              {children}
+            </div>
+
+            <RightPanel />
           </div>
         </div>
       </div>
