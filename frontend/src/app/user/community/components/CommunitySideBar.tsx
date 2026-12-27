@@ -12,6 +12,8 @@ const CommunitySideBar = (props: CommunitySideBarProps) => {
   const pathname = usePathname();
   const isHomeActive = pathname === '/user/community';
   const isDiscoverActive = pathname === '/user/community/discover';
+  const isNewPostActive = pathname === '/user/community/new-post';
+  const isNewCommunityActive = pathname === '/user/community/new';
 
   return (
     <aside className="flex flex-col gap-1">
@@ -64,11 +66,11 @@ const CommunitySideBar = (props: CommunitySideBarProps) => {
           <span>Explorar comunidades</span>
         </Link>
 
-        <button
-          type="button"
-          onClick={props.onCreatePost}
+        <Link
+          href="/user/community/new-post"
+          onClick={props.onNavigate}
           className={`${baseItemClass} ${
-            props.isCreatePostActive
+            isNewPostActive
               ? 'bg-green-600 text-white'
               : 'text-gray-200 hover:bg-white/5'
           }`}
@@ -87,13 +89,13 @@ const CommunitySideBar = (props: CommunitySideBarProps) => {
             <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
           </svg>
           <span>Nueva publicación</span>
-        </button>
+        </Link>
 
-        <button
-          type="button"
-          onClick={props.onCreateCommunity}
+        <Link
+          href="/user/community/new"
+          onClick={props.onNavigate}
           className={`${baseItemClass} ${
-            props.isCreateCommunityActive
+            isNewCommunityActive
               ? 'bg-green-600 text-white'
               : 'text-gray-200 hover:bg-white/5'
           }`}
@@ -112,7 +114,7 @@ const CommunitySideBar = (props: CommunitySideBarProps) => {
             <line x1="5" y1="12" x2="19" y2="12" />
           </svg>
           <span>Crear comunidad</span>
-        </button>
+        </Link>
       </nav>
 
       <hr className="my-2 border-white/10" />

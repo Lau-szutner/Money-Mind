@@ -20,7 +20,7 @@ export const ToggleMobileMenu = ({ isOpen, onToggle }: Props) => {
         aria-expanded={isOpen}
         aria-label={isOpen ? 'Cerrar menú' : 'Abrir menú'}
         title={isOpen ? 'Cerrar menú' : 'Abrir menú'}
-        className="fixed left-4 top-20 z-40 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-bgComponents text-gray-200 shadow-lg transition hover:border-white/35 hover:text-white md:hidden"
+        className="fixed left-4 top-20 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-bgComponents text-gray-200 shadow-lg transition hover:border-white/35 hover:text-white md:hidden"
       >
         <svg
           className="h-5 w-5"

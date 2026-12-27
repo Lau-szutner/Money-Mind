@@ -1,7 +1,6 @@
 'use client';
 // TODO: REVISAR ESTRUCTURA
 import { PropsWithChildren, useCallback, useEffect, useState } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
 import {
   CommunityCreate,
   CommunityBasic,
@@ -15,21 +14,14 @@ import {
 } from '@/app/services/communityServices';
 import { createPost } from '@/app/services/postsService';
 import CommunitySideBar from '@/app/user/community/components/CommunitySideBar';
-import {
-  NewPostModal,
-  NewPostData,
-} from '@/app/user/community/components/NewPostModal';
+import { NewPostData } from '@/app/user/community/components/NewPostModal';
 import { CommunityLayoutProvider } from '@/app/user/community/CommunityLayoutContext';
-import { formatDate } from '@/app/utils/formatters';
 import { useAuthContext } from '@/context/AuthProvider';
-import { NewCommunity } from '@/app/user/community/components/NewCommunity';
 import { ToggleMobileMenu } from './components/ToggleMobileMenu';
 import { MobileDrawer } from './components/MobileDrawer';
 import { DesktopSidebar } from './components/DesktopSidebar';
 
 export default function CommunityLayoutShell({ children }: PropsWithChildren) {
-  const router = useRouter();
-  const pathname = usePathname();
   const { user } = useAuthContext();
   const [communities, setCommunities] = useState<CommunityBasic[]>([]);
   const [memberships, setMemberships] = useState<CommunityMembershipBasic[]>(
@@ -37,8 +29,6 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
   );
   const [communitiesLoading, setCommunitiesLoading] = useState(true);
   const [communitiesError, setCommunitiesError] = useState<string | null>(null);
-  const [newPostOpen, setNewPostOpen] = useState(false);
-  const [newCommunity, setNewCommunity] = useState(false);
   const [membershipsLoaded, setMembershipsLoaded] = useState(false);
   const [createdPost, setCreatedPost] = useState<PostType | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -157,7 +147,7 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
         ? current
         : [...current, { community_id: community.id, status: 'active' }],
     );
-    setNewCommunity(false);
+    return community;
   };
 
   const handleCreatedPostHandled = useCallback(() => setCreatedPost(null), []);
@@ -170,39 +160,15 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
       throw new Error('Debes seleccionar una comunidad que sigues');
     }
 
-    const result = await createPost(data);
-    setNewPostOpen(false);
-
-    if (pathname === '/user/community') {
-      setCreatedPost({
-        id: result.post.id,
-        authorId: user?.id ?? 0,
-        user: user?.name || 'Usuario',
-        community,
-        title: data.title,
-        body: data.body,
-        createdAt: formatDate(new Date()),
-      });
-      return;
-    }
-
-    router.push(`/user/community/${encodeURIComponent(community.slug)}`);
+    await createPost(data);
+    return community;
   };
 
   const communityConst = (
     <CommunitySideBar
       communities={communities}
       loading={communitiesLoading}
-      onCreatePost={() => {
-        setMobileMenuOpen(false);
-        setNewPostOpen((open) => !open);
-      }}
-      onCreateCommunity={() => {
-        setMobileMenuOpen(false);
-        setNewCommunity((open) => !open);
-      }}
-      isCreatePostActive={newPostOpen}
-      isCreateCommunityActive={newCommunity}
+      onNavigate={() => setMobileMenuOpen(false)}
     />
   );
 
@@ -210,10 +176,15 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
     <CommunityLayoutProvider
       value={{
         communities,
+        followedCommunities,
+        communitiesLoading,
+        communitiesError,
         memberships,
         membershipsLoaded,
         createdPost,
         onCreatedPostHandled: handleCreatedPostHandled,
+        onCreateCommunity: handleCreateCommunity,
+        onCreatePost: handleCreatePost,
         onCommunityUpdated: handleCommunityUpdated,
         onCommunityDeleted: handleCommunityDeleted,
         onMembershipChange: handleMembershipChange,
@@ -245,31 +216,6 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
               <p role="alert" className="mb-4 text-red-400">
                 {communitiesError}
               </p>
-            )}
-
-            {newPostOpen &&
-              (followedCommunities.length > 0 ? (
-                <div className="mb-5 rounded-xl bg-bgComponents">
-                  <NewPostModal
-                    onClose={() => setNewPostOpen(false)}
-                    onSubmit={handleCreatePost}
-                    communities={followedCommunities}
-                  />
-                </div>
-              ) : (
-                !communitiesLoading &&
-                !communitiesError && (
-                  <p className="mb-5 text-gray-300">
-                    Sigue una comunidad para poder publicar en ella.
-                  </p>
-                )
-              ))}
-
-            {newCommunity && (
-              <NewCommunity
-                onSubmit={handleCreateCommunity}
-                onClose={() => setNewCommunity(false)}
-              />
             )}
 
             {children}

@@ -303,7 +303,7 @@ const MobileNavbar = ({
   onLogout,
 }: MobileNavbarProps) => (
   <>
-    <div className="flex lg:hidden items-center justify-between w-full">
+    <div className="flex lg:hidden items-center justify-between w-full z-100">
       <Link href="/user/wallet" className="flex items-center shrink-0">
         <Image
           src="/isologo.png"
@@ -331,7 +331,7 @@ const MobileNavbar = ({
     </div>
 
     <div
-      className={`fixed top-0 right-0 w-full h-full bg-neutral-900 text-white transform ${
+      className={`fixed top-0 right-0 w-full h-full bg-bgComponents text-white transform  ${
         isOpen ? 'translate-x-0' : 'translate-x-full'
       } transition-transform duration-300 ease-in-out z-50 p-5 flex flex-col justify-between`}
     >

@@ -8,6 +8,8 @@ import FeedPostCard from '@/app/user/community/components/FeedPostCard';
 import { PostType } from '@/app/types/communities';
 import { useCommunityLayout } from '@/app/user/community/CommunityLayoutContext';
 import { useAuthContext } from '@/context/AuthProvider';
+import Link from 'next/link';
+import { FaUsers } from 'react-icons/fa';
 
 export default function Community() {
   const {
@@ -135,17 +137,21 @@ export default function Community() {
   return (
     <main className="min-w-0 rounded-xl bg-bgComponents p-5">
       <div className="mb-4">
-        <select
-          value={feedSort}
-          onChange={(event) =>
-            setFeedSort(event.target.value as 'recent' | 'popular')
-          }
-          className="rounded-md border border-neutral-700 bg-neutral-900 px-5 py-2"
-          aria-label="Ordenar publicaciones"
-        >
-          <option value="recent">Recientes</option>
-          <option value="popular">Populares</option>
-        </select>
+        {posts.length >= 1 ? (
+          <select
+            value={feedSort}
+            onChange={(event) =>
+              setFeedSort(event.target.value as 'recent' | 'popular')
+            }
+            className="rounded-md border border-neutral-700 bg-neutral-900 px-5 py-2"
+            aria-label="Ordenar publicaciones"
+          >
+            <option value="recent">Recientes</option>
+            <option value="popular">Populares</option>
+          </select>
+        ) : (
+          <></>
+        )}
       </div>
       {loading ? (
         <p>Cargando posteos...</p>
@@ -163,7 +169,22 @@ export default function Community() {
           </button>
         </div>
       ) : posts.length === 0 ? (
-        <p>No hay publicaciones en las comunidades que sigues todavía.</p>
+        <div className="mx-auto flex max-w-md flex-col items-center py-12 text-center">
+          <FaUsers aria-hidden="true" className="mb-4 text-5xl text-greenIn" />
+          <h2 className="text-xl font-bold">
+            Todavía no seguís ninguna comunidad
+          </h2>
+          <p className="mt-2 text-sm text-gray-400">
+            Explorá comunidades para personalizar tu feed y participar en
+            conversaciones.
+          </p>
+          <Link
+            href="/user/community/discover"
+            className="mt-5 rounded-md bg-greenIn px-5 py-2.5 font-semibold text-black hover:opacity-90"
+          >
+            Explorar comunidades
+          </Link>
+        </div>
       ) : (
         <>
           {posts.map((post) => (
