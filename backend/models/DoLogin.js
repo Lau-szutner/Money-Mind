@@ -9,14 +9,14 @@ export async function DoLogin(email, password) {
     });
 
     if (!user) {
-      throw new Error('User not found.');
+      throw new Error('User not found');
     }
 
     // Compara la contraseña proporcionada con el hash de la base de datos
     const isMatch = await bcrypt.compare(password, user.password);
 
     if (!isMatch) {
-      throw new Error('Incorrect password.');
+      throw new Error('Incorrect password');
     }
 
     return user; // Retorna el usuario si la contraseña es correcta

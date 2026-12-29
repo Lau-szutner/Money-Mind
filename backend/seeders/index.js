@@ -8,6 +8,7 @@ import { seedComments } from './commentsSeeder.js';
 import { seedTransactions } from './transactionsSeeder.js';
 import { seedRealisticTransactions } from './monthRealisticTransactionsSeeder.js';
 import { seedCourses } from './coursesSeeder.js';
+import { seedEconomicCalendar } from './economicCalendarSeeder.js';
 
 const seedSteps = [
   ['usuarios', seedUsers],
@@ -19,6 +20,7 @@ const seedSteps = [
   ['transacciones', seedTransactions],
   ['transacciones realistas', seedRealisticTransactions],
   ['cursos', seedCourses],
+  ['calendario económico', seedEconomicCalendar],
 ];
 
 try {

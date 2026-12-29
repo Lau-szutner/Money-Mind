@@ -42,14 +42,13 @@ const DoLogin = ({ hasAccount }) => {
 
         router.push('/user/wallet');
       } else {
-        console.log('Server responded with error:', data);
-
         if (data.error === 'No se encontró el usuario') {
           setUserNotFound(true);
           setTimeout(() => {
             setUserNotFound(false);
           }, 4000);
         } else if (data.error === 'La contraseña es incorrecta') {
+          console.log('contraseña mala');
           setPasswordIncorrect(true);
           setTimeout(() => {
             setPasswordIncorrect(false);

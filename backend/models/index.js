@@ -15,6 +15,7 @@ import GoalContribution from './walletModels/GoalContribution.js';
 import Notification from './Notification.js';
 import CommunityReport from './communityModels/CommunityReport.js';
 import CommunityModerationAction from './communityModels/CommunityModerationAction.js';
+import EconomicCalendar from './communityModels/EconomicCalendar.js';
 
 /**
  * RELACIONES DE USUARIO
@@ -168,4 +169,5 @@ export {
   Notification,
   CommunityReport,
   CommunityModerationAction,
+  EconomicCalendar,
 };

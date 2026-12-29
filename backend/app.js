@@ -15,6 +15,8 @@ import walletRoutes from './routes/wallet.routes.js';
 import notificationRoutes from './routes/notifications.routes.js';
 import { requireJwtSecret } from './config/jwtUtils.js';
 import sequelize from './config/database.js';
+import stocksRoutes from './routes/stocks.routes.js';
+import economicCalendarRoutes from './routes/economicCalendar.routes.js';
 
 dotenv.config();
 requireJwtSecret();
@@ -54,6 +56,8 @@ app.use('/categories', categoryRoutes);
 app.use('/communities', communityRoutes);
 app.use('/wallet', walletRoutes);
 app.use('/notifications', notificationRoutes);
+app.use('/stocks', stocksRoutes);
+app.use('/economic-calendar', economicCalendarRoutes);
 
 const startServer = (port) => {
   const server = app.listen(port, () => {
@@ -88,6 +92,9 @@ const startBackend = async () => {
 };
 
 startBackend().catch((error) => {
-  console.error('No se pudo conectar a la base de datos. El servidor no se iniciará:', error);
+  console.error(
+    'No se pudo conectar a la base de datos. El servidor no se iniciará:',
+    error,
+  );
   process.exitCode = 1;
 });
