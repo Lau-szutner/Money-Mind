@@ -135,7 +135,7 @@ export default function Community() {
   }, [createdPost, onCreatedPostHandled]);
 
   return (
-    <main className="min-w-0 rounded-xl bg-bgComponents p-5">
+    <main className="min-w-0 rounded-xl bg-bgComponents p-5 w-full max-w-3xl mx-auto">
       <div className="mb-4">
         {posts.length >= 1 ? (
           <select

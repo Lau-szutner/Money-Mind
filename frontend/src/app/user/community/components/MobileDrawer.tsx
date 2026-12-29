@@ -3,16 +3,20 @@ import { ReactNode } from 'react';
 interface Props {
   isOpen: boolean;
   onToggle: () => void;
+  side?: 'left' | 'right';
   children?: ReactNode;
 }
 
-export const MobileDrawer = ({ isOpen, onToggle, children }: Props) => {
+export const MobileDrawer = ({ isOpen, onToggle, side, children }: Props) => {
+  const isRight = side === 'right';
+  const positionClasses = isRight
+    ? `right-0 border-l xl:hidden ${isOpen ? 'translate-x-0' : 'translate-x-full'}`
+    : `left-0 border-r md:hidden ${isOpen ? 'translate-x-0' : '-translate-x-full'}`;
+
   return (
     <>
       <div
-        className={`fixed inset-y-0 left-0 z-50 w-fit overflow-y-auto border-r border-white/10  p-5 shadow-2xl bg-background transition-transform duration-200 md:hidden ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        className={`fixed inset-y-0 z-50 w-fit overflow-y-auto border-white/10 p-5 shadow-2xl bg-background transition-transform duration-200 ${positionClasses}`}
       >
         <div className="mb-3 flex justify-end">
           <button

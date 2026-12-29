@@ -5,7 +5,7 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const BASE_URL = 'https://api.marketstack.com/v2';
+const BASE_URL = 'https://api.apilayer.net/marketstack/v2';
 const DEFAULT_SYMBOLS = ['AAPL', 'MSFT', 'NVDA', 'BABA', 'AMZN', 'AMD'];
 const CACHE_TTL_MS = Number(
   process.env.STOCKS_CACHE_TTL_MS || 12 * 60 * 60 * 1000,
@@ -36,7 +36,10 @@ async function persistCacheToDisk() {
     const obj = Object.fromEntries(memoryCache.entries());
     await fs.writeFile(CACHE_FILE, JSON.stringify(obj), 'utf8');
   } catch (err) {
-    console.warn('No se pudo guardar la caché de stocks en disco:', err.message);
+    console.warn(
+      'No se pudo guardar la caché de stocks en disco:',
+      err.message,
+    );
   }
 }
 

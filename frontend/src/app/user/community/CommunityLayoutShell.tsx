@@ -34,6 +34,8 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
   const [createdPost, setCreatedPost] = useState<PostType | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [rightDrawerOpen, setRightDrawerOpen] = useState(false);
+  const [rightSidebarOpen, setRightSidebarOpen] = useState(true);
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   useEffect(() => {
@@ -192,16 +194,33 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
       }}
     >
       <div className="relative flex w-full flex-col gap-4 px-5 text-white md:flex-row md:gap-0">
+        {/* MARK: Toggles buttons */}
         <ToggleMobileMenu
+          side="left"
           isOpen={mobileMenuOpen}
           onToggle={() => setMobileMenuOpen((prev) => !prev)}
         />
+        <ToggleMobileMenu
+          side="right"
+          isOpen={rightDrawerOpen}
+          onToggle={() => setRightDrawerOpen((prev) => !prev)}
+        />
 
+        {/* MARK: Mobile Drawers */}
         <MobileDrawer
+          side="left"
           isOpen={mobileMenuOpen}
           onToggle={() => setMobileMenuOpen((prev) => !prev)}
         >
           {communityConst}
+        </MobileDrawer>
+
+        <MobileDrawer
+          side="right"
+          isOpen={rightDrawerOpen}
+          onToggle={() => setRightDrawerOpen((prev) => !prev)}
+        >
+          <RightPanel mobile />
         </MobileDrawer>
 
         <DesktopSidebar
@@ -219,13 +238,18 @@ export default function CommunityLayoutShell({ children }: PropsWithChildren) {
                   {communitiesError}
                 </p>
               )}
-
               {children}
             </div>
-
-            <RightPanel />
           </div>
         </div>
+
+        <DesktopSidebar
+          side="right"
+          isOpen={rightSidebarOpen}
+          onToggle={() => setRightSidebarOpen((prev) => !prev)}
+        >
+          <RightPanel mobile />
+        </DesktopSidebar>
       </div>
 
       {/* TODO: Mover a layout principal */}

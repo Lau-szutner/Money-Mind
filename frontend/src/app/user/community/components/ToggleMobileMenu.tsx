@@ -1,26 +1,38 @@
 interface Props {
   isOpen: boolean;
   onToggle: () => void;
+  side?: 'left' | 'right';
 }
 
-export const ToggleMobileMenu = ({ isOpen, onToggle }: Props) => {
+export const ToggleMobileMenu = ({ isOpen, onToggle, side }: Props) => {
+  const isRight = side === 'right';
+  const breakpointClass = isRight ? 'xl:hidden' : 'md:hidden';
+  const sidePositionClass = isRight ? 'right-4' : 'left-4';
+  const label = isRight
+    ? isOpen
+      ? 'Cerrar panel de stocks y calendario'
+      : 'Abrir panel de stocks y calendario'
+    : isOpen
+      ? 'Cerrar menú'
+      : 'Abrir menú';
+
   return (
     <>
       {isOpen && (
         <button
           type="button"
           onClick={onToggle}
-          aria-label="Cerrar menú"
-          className="fixed inset-0 z-40 bg-black/60 md:hidden"
+          aria-label={label}
+          className={`fixed inset-0 z-40 bg-black/60 ${breakpointClass}`}
         />
       )}
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={isOpen}
-        aria-label={isOpen ? 'Cerrar menú' : 'Abrir menú'}
-        title={isOpen ? 'Cerrar menú' : 'Abrir menú'}
-        className="fixed left-4 top-20 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-bgComponents text-gray-200 shadow-lg transition hover:border-white/35 hover:text-white md:hidden"
+        aria-label={label}
+        title={label}
+        className={`fixed ${sidePositionClass} top-20 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-bgComponents text-gray-200 shadow-lg transition hover:border-white/35 hover:text-white ${breakpointClass}`}
       >
         <svg
           className="h-5 w-5"
